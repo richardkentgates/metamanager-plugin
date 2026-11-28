@@ -159,8 +159,8 @@ class MM_DB {
 		$job_type_col = isset( $data['job_type'] ) ? ' AND job_type = %s' : '';
 		$upsert_params = [ $data['attachment_id'], $data['size'] ];
 		if ( isset( $data['job_type'] ) ) { $upsert_params[] = $data['job_type']; }
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- $table from self::table_for(), $job_type_col is a fixed string
 		$existing = $wpdb->get_var( $wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- $table from self::table_for(), $job_type_col is a fixed string
 			"SELECT id FROM {$table} WHERE attachment_id = %d AND size = %s" . $job_type_col . " LIMIT 1",
 			$upsert_params
 		) );
