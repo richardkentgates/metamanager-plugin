@@ -145,7 +145,7 @@ class MM_Admin {
 				'content' =>
 					'<h2>' . esc_html__( 'Pending Jobs', 'metamanager' ) . '</h2>' .
 					'<p>' . esc_html__( 'Jobs enter the queue when you upload a media file, save metadata fields on an attachment edit screen, run Scan Existing Library from this dashboard, or trigger a bulk or batch action from the Media Library.', 'metamanager' ) . '</p>' .
-					'<p>' . esc_html__( 'Each job is written as a small JSON file to one of three directories inside wp-content/metamanager-jobs/: compress/ for image compression jobs, meta/ for metadata embedding jobs, and webp/ for WebP generation jobs.', 'metamanager' ) . '</p>' .
+					'<p>' . esc_html__( 'Jobs are stored in three database tables (wp_mm_webp_queue, wp_mm_compress_queue, wp_mm_meta_queue). The daemons poll the database and process jobs.', 'metamanager' ) . '</p>' .
 					'<p>' . esc_html__( 'The OS daemons watch these directories with inotifywait and process jobs immediately — no polling delay. Jobs disappear from this view as soon as a daemon processes them.', 'metamanager' ) . '</p>',
 			] );
 

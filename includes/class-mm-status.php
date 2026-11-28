@@ -253,7 +253,7 @@ class MM_Status {
 	 * @return bool
 	 */
 	public static function is_compressed( int $attachment_id, string $size ): bool {
-		return MM_DB::has_any_completed_job( $attachment_id );
+		return MM_DB::has_completed_compression( $attachment_id, $size );
 	}
 
 	/**

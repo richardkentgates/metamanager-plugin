@@ -155,11 +155,14 @@ class MM_DB {
 			}
 		}
 
-		// Explicit upsert: same (attachment_id, size) replaces existing row.
+		// Explicit upsert: same (attachment_id, job_type, size) replaces existing row.
+		$job_type_col = isset( $data['job_type'] ) ? ' AND job_type = %s' : '';
+		$upsert_params = [ $data['attachment_id'], $data['size'] ];
+		if ( isset( $data['job_type'] ) ) { $upsert_params[] = $data['job_type']; }
 		$existing = $wpdb->get_var( $wpdb->prepare(
 			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $table from self::table_for()
-			"SELECT id FROM {$table} WHERE attachment_id = %d AND size = %s LIMIT 1",
-			$data['attachment_id'], $data['size']
+			"SELECT id FROM {$table} WHERE attachment_id = %d AND size = %s" . $job_type_col . " LIMIT 1",
+			$upsert_params
 		) );
 		if ( $existing ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery
@@ -174,11 +177,23 @@ class MM_DB {
 	/**
 	 * Insert a job without upsert — duplicates allowed (rule 18).
 	 * Used by write_job() where no silent suppression is permitted.
+	 * For meta table (which has UNIQUE KEY), the old row is deleted first
+	 * so the new job replaces it — requeue/embed must always work.
 	 */
 	public static function insert_job( array $job ): bool {
 		global $wpdb;
 		$type  = $job['job_type'] ?? 'metadata';
 		$table = self::table_for( $type );
+
+		// Meta table has UNIQUE KEY (attachment_id, job_type, size).
+		// Delete existing row so insert succeeds (requeue/embed always works).
+		if ( $type === 'metadata' || $type === 'import' ) {
+			$wpdb->delete( $table, [
+				'attachment_id' => absint( $job['attachment_id'] ?? 0 ),
+				'job_type'      => sanitize_key( $job['job_type'] ?? $type ),
+				'size'          => sanitize_key( $job['size'] ?? '' ),
+			], [ '%d', '%s', '%s' ] );
+		}
 
 		$data = [
 			'attachment_id' => absint( $job['attachment_id'] ?? 0 ),
@@ -276,7 +291,10 @@ class MM_DB {
 
 		// Send failure notification if enabled.
 		if ( 'failed' === $status && class_exists( 'MM_Settings' ) ) {
-			MM_Settings::send_failure_notification( $job_type, $job_id, $details );
+			// Get attachment_id from the job row for the email link.
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT attachment_id FROM %i WHERE id = %d', $table, $job_id ), ARRAY_A );
+			$att_id = (int) ( $row['attachment_id'] ?? 0 );
+			MM_Settings::send_failure_notification( $job_type, $job_id, $details, $att_id );
 		}
 	}
 
@@ -328,6 +346,21 @@ class MM_DB {
 		foreach ( $tables as $table ) {
 			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $job_id ), OBJECT );
 			if ( $row ) return $row;
+		}
+		return null;
+	}
+
+	/**
+	 * Get a job with its type — avoids ID collision across tables.
+	 */
+	public static function get_job_typed( int $job_id ): ?array {
+		global $wpdb;
+		foreach ( [ 'webp' => self::table_webp(), 'compression' => self::table_compress(), 'metadata' => self::table_meta() ] as $type => $table ) {
+			$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d', $table, $job_id ), ARRAY_A );
+			if ( $row ) {
+				$row['job_type'] = $type;
+				return $row;
+			}
 		}
 		return null;
 	}

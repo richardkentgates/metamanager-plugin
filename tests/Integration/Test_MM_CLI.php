@@ -118,14 +118,12 @@ $this->run_cli( 'compress', [ (string) $id ] );
 
 public function test_compress_already_compressed_skipped_without_force(): void {
 [ $id ] = $this->create_tmp_attachment( 'image/jpeg' );
-$GLOBALS['wpdb']->insert( MM_DB::table_for("metadata"), [
+$GLOBALS['wpdb']->insert( MM_DB::table_for("compression"), [
 'attachment_id' => $id,
 'size'          => 'full',
-'job_type'      => 'compression',
 'status'        => 'completed',
 'file_path'     => '/tmp/fake.jpg',
 'image_name'    => 'fake.jpg',
-'job_trigger'   => 'upload',
 ] );
 $this->run_cli( 'compress', [ (string) $id ] );
 $this->assertSame( 0, $this->count_jobs( "compression" ) );

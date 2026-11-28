@@ -490,6 +490,8 @@ class MM_Metadata {
 			'Creator'     => $meta( self::META_CREATOR ),
 			'CreatorType' => $meta( self::META_CREATOR_TYPE ),
 			'Copyright'   => $meta( self::META_COPYRIGHT ),
+			'License'     => $meta( self::META_LICENSE ),
+			'AcquireLicensePage' => $meta( self::META_ACQUIRE_LICENSE_PAGE ),
 			'Owner'       => $meta( self::META_OWNER ),
 			// Site provenance — neutral, never asserts authorship or copyright.
 			// Only embedded when the auto-provenance setting is enabled (default: on).
