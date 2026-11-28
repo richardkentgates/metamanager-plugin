@@ -174,11 +174,11 @@ class MM_Media_Service {
 
 			// Queue embedding job.
 			if ( wp_attachment_is_image( $id ) ) {
-				MM_Job_Queue::enqueue_all_sizes( $id, [], 'metadata', [ 'trigger' => $trigger ] );
+				MM_Job_Queue::enqueue_all_sizes( $id, [], 'metadata', [ 'trigger' => $trigger, 'job_subtype' => $subtype ] );
 			} else {
 				$file = get_attached_file( $id );
 				if ( $file && file_exists( $file ) && MM_Metadata::can_write_meta( $mime ) ) {
-					MM_Job_Queue::write_job( 'metadata', $id, $file, 'full', [ 'trigger' => $trigger, 'job_subtype' => 'import' ] );
+					MM_Job_Queue::write_job( 'metadata', $id, $file, 'full', [ 'trigger' => $trigger, 'job_subtype' => $subtype ] );
 				} else {
 					++$skipped;
 					continue;

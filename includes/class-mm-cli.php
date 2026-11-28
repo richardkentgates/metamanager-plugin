@@ -201,9 +201,8 @@ class MM_CLI extends \WP_CLI_Command {
 	/**
 	 * Import embedded metadata into WordPress fields.
 	 *
-	 * Reads embedded tags from the file using ExifTool and populates empty
-	 * WordPress fields.  Works for images (EXIF/IPTC/XMP), video (QuickTime
-	 * atoms, XMP), audio (ID3, Vorbis comments, XMP), and PDF (XMP).
+	 * Queues daemon jobs to read embedded tags from files and populate empty
+	 * WordPress fields. The daemon runs ExifTool and calls import-metadata.php.
 	 * Existing user-set values are never overwritten.
 	 *
 	 * ## OPTIONS
@@ -503,7 +502,9 @@ class MM_CLI extends \WP_CLI_Command {
 		// Skip already-embedded unless --force.
 		if ( ! $force ) {
 			$done_ids = MM_DB::get_ids_with_completed_job( 'metadata' );
-			$ids      = array_values( array_diff( array_map( 'intval', $ids ), $done_ids ) );
+			$ids      = array_values( array_filter( array_map( 'intval', $ids ), function( $id ) use ( $done_ids ) {
+				return ! in_array( $id, $done_ids, true ) || ! MM_DB::has_any_completed_metadata( $id );
+			} ) );
 		}
 
 		$result = MM_Media_Service::embed_metadata( $ids, 'cli', [], $subtype );

@@ -112,7 +112,7 @@ class MM_Job_Queue {
 	 *
 	 * @param int    $attachment_id WordPress attachment ID.
 	 * @param array  $meta          Attachment metadata (from wp_get_attachment_metadata).
-	 * @param string $types         'both' | 'compression' | 'metadata'
+	 * @param string $types         'both' | 'compression' | 'metadata' | 'compress+webp'
 	 * @param array  $extra         Extra fields passed to each job.
 	 */
 	public static function enqueue_all_sizes(
@@ -297,7 +297,7 @@ class MM_Job_Queue {
 	 * Re-enqueue a job from the history table (e.g. to retry a failed job).
 	 *
 	 * @param int $job_id DB row ID.
-	 * @return bool True if the job file was written.
+	 * @return bool True if the job was re-inserted.
 	 */
 	public static function requeue( int $job_id ): bool {
 		$row = MM_DB::get_job( $job_id );
