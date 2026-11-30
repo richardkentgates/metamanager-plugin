@@ -1,23 +1,27 @@
 <!-- ── Hero ──────────────────────────────────────────────────────────────── -->
 <section class="hero" id="hero">
-    <div class="hero-badge">WordPress Plugin &middot; GPL v3 &middot; 6.2+</div>
-    <h1>Your Site's Metadata.<br><span class="accent">Completely Managed.</span></h1>
+    <div class="hero-badge">WordPress Plugin + OS Daemons &middot; GPL v3 &middot; 6.2+</div>
+    <h1>Complete Media Processing<br><span class="accent">for WordPress.</span></h1>
     <p class="hero-subtitle">
-        Metamanager covers both layers — the files themselves and your web presence.
-        From EXIF and ID3 tags embedded in media files to Schema.org structured data,
-        Open Graph, XML sitemaps, link health, business profile, and author data.
-        All powered by OS-level daemons and native WordPress APIs, from a single unified dashboard.
+        Metamanager is a two-layer media platform. The WordPress plugin manages metadata,
+        structured data, and content optimization. The OS daemons handle the heavy lifting —
+        lossless compression, metadata embedding, and WebP generation — entirely outside PHP.
+        From raw EXIF tags in your files to Schema.org JSON-LD in your HTML, from AI-readable
+        structured data to automated job scheduling. One dashboard, two layers, zero blocking.
     </p>
     <div class="hero-pills">
-        <span class="hero-pill">🗜 Lossless compression &mdash; images, video &amp; audio</span>
+        <span class="hero-pill">🗜 Lossless compression &mdash; jpegtran, optipng, ffmpeg</span>
+        <span class="hero-pill">🖼 WebP generation &mdash; cwebp, alongside originals</span>
         <span class="hero-pill">🏷 File metadata &mdash; EXIF/IPTC/XMP, ID3, QuickTime, Vorbis</span>
-        <span class="hero-pill">🔍 Schema.org structured data</span>
+        <span class="hero-pill">🔄 Two-way sync &mdash; WordPress ↔ file, merge semantics</span>
+        <span class="hero-pill">🔍 Schema.org &mdash; 15+ types, JSON-LD, Google Image Metadata</span>
         <span class="hero-pill">📡 Open Graph &mdash; all content types</span>
         <span class="hero-pill">🗺 Sitemaps &mdash; XML (pages + media + video) + HTML</span>
         <span class="hero-pill">🔗 Link checker &mdash; async, dashboard-integrated</span>
-        <span class="hero-pill">🏢 Business profile &mdash; schema, contact card, local</span>
-        <span class="hero-pill">📍 GPS coordinates from camera EXIF</span>
-        <span class="hero-pill">👤 Author profiles &mdash; structured data per author</span>
+        <span class="hero-pill">🏢 Business profile &mdash; schema, contact card, vCard</span>
+        <span class="hero-pill">🤖 AI abilities &mdash; 14+ endpoints for AI agents</span>
+        <span class="hero-pill">⚙️ Job queue &mdash; DB-backed, daemon-polled, gated</span>
+        <span class="hero-pill">📊 WP-CLI &mdash; full command-line control</span>
     </div>
     <div class="hero-actions">
         <a href="#installation" class="btn btn-primary">Quick Install</a>
@@ -30,52 +34,42 @@
     <h2>What is Metamanager</h2>
     <p class="section-lead">
         Metadata governs how search engines, social platforms, AI crawlers, and editing software
-        understand your content. Metamanager manages all of it — at both the file level and the web level.
+        understand your content. Metamanager manages all of it — at both the file level and the web level —
+        through a WordPress plugin and OS-level daemons working together.
     </p>
 
     <div class="layer-grid">
         <div class="layer-card layer-media">
-            <div class="layer-title">Layer 1 &mdash; Media</div>
-            <h3>File-Embedded Metadata</h3>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Standards written directly into asset files: EXIF, IPTC, XMP, ID3, QuickTime atoms, Vorbis comments. Managed by OS-level daemons using ExifTool and ffmpeg.</p>
+            <div class="layer-title">Layer 1 &mdash; OS Daemons</div>
+            <h3>Media Processing Engine</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Three systemd-managed daemons poll the WordPress database for jobs and process media files outside PHP. Nothing blocks WordPress.</p>
             <ul>
-                <li>JPEG/PNG/WebP &mdash; EXIF, IPTC &amp; XMP simultaneously</li>
-                <li>MP4/MOV/M4A &mdash; QuickTime atoms + XMP</li>
-                <li>MP3 &mdash; ID3 tags</li>
-                <li>OGG/FLAC &mdash; Vorbis comments</li>
-                <li>PDF &mdash; title, author, keywords, XMP write-back</li>
-                <li>GPS coordinates from camera EXIF to <code>GeoCoordinates</code></li>
-                <li>Lossless compression: jpegtran, optipng, cwebp, ffmpeg</li>
-                <li>Bidirectional sync: file → WordPress and WordPress → file</li>
+                <li><strong>Compression daemon</strong> &mdash; jpegtran (JPEG), optipng (PNG), ffmpeg (video remux)</li>
+                <li><strong>Metadata daemon</strong> &mdash; ExifTool embeds EXIF/IPTC/XMP into files</li>
+                <li><strong>WebP daemon</strong> &mdash; cwebp generates WebP alongside originals</li>
+                <li>Job queue backed by 3 DB tables (webp, compress, meta)</li>
+                <li>Atomic claim/finish via WP-CLI — no file queues</li>
+                <li>Resource-aware gating (memory, MXRoute, WP upgrader)</li>
+                <li>PID files + systemd supervision + log rotation</li>
             </ul>
         </div>
         <div class="layer-card layer-web">
-            <div class="layer-title">Layer 2 &mdash; Web</div>
-            <h3>Site &amp; Page Metadata</h3>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Signals that search engines, social platforms, and structured data consumers read from your HTML. Controlled per-post, per-type, or site-wide from the Metamanager dashboard.</p>
+            <div class="layer-title">Layer 2 &mdash; WordPress Plugin</div>
+            <h3>Metadata &amp; Structured Data</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Native WordPress APIs for metadata management, schema output, and content optimization. Every surface is filterable.</p>
             <ul>
-                <li>Title &amp; description per post/page/term/user</li>
-                <li>Open Graph &mdash; image, video, audio, article, website types</li>
-                <li>Schema.org JSON-LD &mdash; 20+ types including LocalBusiness, Article, Event, Product</li>
-                <li>XML sitemaps &mdash; pages, media, video</li>
-                <li>HTML sitemap via <code>[mm_sitemap]</code> shortcode</li>
-                <li>Robots.txt control &mdash; per-type noindex + global rules</li>
-                <li>Async broken link checker</li>
-                <li>Business profile &mdash; Gutenberg block + Schema.org output</li>
-                <li>Author profiles with structured data</li>
+                <li>Schema.org JSON-LD &mdash; 15+ types, Google Image Metadata</li>
+                <li>Open Graph &mdash; all content types, image metadata</li>
+                <li>XML + HTML sitemaps &mdash; pages, media, video</li>
+                <li>Business Profile &mdash; LocalBusiness, contact card, vCard</li>
+                <li>Author profiles &mdash; Person schema, per-author pages</li>
+                <li>Link checker &mdash; async, dashboard-integrated</li>
+                <li>AI abilities &mdash; 14+ endpoints for AI agents</li>
+                <li>WP-CLI &mdash; full command-line control</li>
+                <li>REST API &mdash; 8 endpoints, token-authenticated</li>
             </ul>
         </div>
     </div>
-
-    <h3>Why one plugin?</h3>
-    <p>
-        File metadata and web metadata are two sides of the same coin. A photo uploaded to WordPress
-        carries GPS, creator, and copyright in its EXIF tags. Those same values should appear in
-        the <code>ImageObject</code> Schema.org output. A business has a name and address in your
-        WordPress settings — that same data should appear in <code>LocalBusiness</code> JSON-LD
-        <em>and</em> in the contact card you embed on pages. Metamanager treats both layers as a
-        single system with a single source of truth.
-    </p>
 </section>
 
 <!-- ── Installation ──────────────────────────────────────────────────────── -->
