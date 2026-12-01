@@ -1,180 +1,129 @@
-<section id="what">
-    <h2>What This Plugin Does</h2>
-    <p>Metadata governs how search engines, social platforms, and AI crawlers understand your content. Metamanager manages all of it at two layers:</p>
-    <ul>
-        <li><strong>Media layer:</strong> Lossless compression, WebP generation, bidirectional metadata sync, geolocation automations, image licensing. Requires OS daemons.</li>
-        <li><strong>Web layer:</strong> SEO titles, descriptions, Open Graph, Schema.org JSON-LD, sitemaps, robots.txt, broken link checker, business profile, custom post types. Works on any host.</li>
-    </ul>
-    <p>Jobs are stored in three database tables (<code>wp_mm_webp_queue</code>, <code>wp_mm_compress_queue</code>, <code>wp_mm_meta_queue</code>). Daemons poll the database and process jobs. The plugin works without daemons for web/SEO features.</p>
+<section id="schema">
+    <h2>Schema.org Structured Data</h2>
+    <p>Emits a <code>@graph</code> on every page with the correct nodes for your content type. All output validated against Google's structured data requirements.</p>
+
+    <h3>Schema Types</h3>
+    <table>
+        <thead><tr><th>Type</th><th>Used For</th><th>Key Properties</th></tr></thead>
+        <tbody>
+            <tr><td>WebSite</td><td>Site-wide</td><td>name, url, searchAction</td></tr>
+            <tr><td>WebPage</td><td>Every page</td><td>name, description, datePublished, dateModified</td></tr>
+            <tr><td>BreadcrumbList</td><td>Navigation</td><td>itemListElement (position, name, item)</td></tr>
+            <tr><td>Article / BlogPosting</td><td>Posts</td><td>headline, author, datePublished, image</td></tr>
+            <tr><td>Person</td><td>Authors</td><td>name, url, sameAs</td></tr>
+            <tr><td>LocalBusiness</td><td>Business profile</td><td>address, geo, openingHours, telephone</td></tr>
+            <tr><td>ImageObject</td><td>Images</td><td>contentUrl, width, height, license, acquireLicensePage</td></tr>
+            <tr><td>VideoObject</td><td>Videos</td><td>embedUrl, duration, uploadDate</td></tr>
+            <tr><td>Product</td><td>Products</td><td>offers, brand, review</td></tr>
+            <tr><td>Event</td><td>mm_event CPT</td><td>startDate, endDate, location, offers</td></tr>
+            <tr><td>Service</td><td>mm_service CPT</td><td>provider, areaServed, offers</td></tr>
+            <tr><td>HowTo</td><td>mm_how_to CPT</td><td>step, tool, supply, totalTime</td></tr>
+            <tr><td>FAQPage</td><td>mm_faq_page CPT</td><td>mainEntity (Question/Answer)</td></tr>
+            <tr><td>ReserveAction</td><td>Bookings</td><td>object (Service), target (EntryPoint)</td></tr>
+        </tbody>
+    </table>
+
+    <h3>LocalBusiness Subtypes</h3>
+    <p>40+ subtypes: Restaurant, Hotel, Store, MedicalBusiness, AutomotiveBusiness, HomeAndConstructionBusiness, and more.</p>
+
+    <h3>Custom Post Types (SiteOrigin Page Builder)</h3>
+    <table>
+        <thead><tr><th>Post Type</th><th>Schema</th><th>Fields</th></tr></thead>
+        <tbody>
+            <tr><td>mm_event</td><td>Event</td><td>Start/end, location, organizer, price, status</td></tr>
+            <tr><td>mm_service</td><td>Service</td><td>Type, area served, price, booking URL</td></tr>
+            <tr><td>mm_how_to</td><td>HowTo</td><td>Total time, cost, supplies, tools, steps</td></tr>
+            <tr><td>mm_faq_page</td><td>FAQPage</td><td>Up to 20 Q&amp;A pairs</td></tr>
+        </tbody>
+    </table>
+    <p>All CPTs integrated with SiteOrigin Page Builder via <code>siteorigin_panels_post_types</code> filter + settings sync.</p>
 </section>
 
-<section id="webp">
-    <h2>WebP Generation</h2>
-    <p>Dedicated WebP pipeline with its own queue, daemon, and status tracking. Automatic WebP generation for JPEG/PNG uploads via <code>cwebp</code> (quality 80). Each WebP is registered as a WordPress attachment and cascades metadata embedding.</p>
+<section id="seo">
+    <h2>SEO &amp; Social</h2>
+
+    <h3>Titles &amp; Descriptions</h3>
+    <p>Per-post/page/term/user with template tokens: <code>%%sitetitle%%</code>, <code>%%post_title%%</code>, <code>%%sep%%</code>, <code>%%author_name%%</code>, <code>%%search_query%%</code>, <code>%%current_year%%</code>, <code>%%category%%</code>, <code>%%term_title%%</code>.</p>
+
+    <h3>Open Graph &amp; Twitter/X</h3>
+    <p>og:type, og:title, og:description, og:image (dimensions/type/alt), og:video, og:audio, article timestamps. Twitter cards with twitter:card, twitter:creator.</p>
+
+    <h3>XML Sitemaps</h3>
     <ul>
-        <li><strong>Own queue:</strong> <code>wp_mm_webp_queue</code> — separate from compression and metadata queues</li>
-        <li><strong>Own daemon:</strong> <code>metamanager-webp-daemon</code> — runs independently</li>
-        <li><strong>Own status:</strong> Dashboard tab shows WebP queue counts and daemon health</li>
-        <li><strong>Full-size only:</strong> One WebP job per image; WordPress generates all sizes natively</li>
+        <li><code>/sitemap.xml</code> — index</li>
+        <li><code>/sitemap-post-{type}.xml</code> — per post type</li>
+        <li><code>/sitemap-tax-{taxonomy}.xml</code> — per taxonomy</li>
+        <li><code>/sitemap-media.xml</code> — media attachments</li>
+        <li><code>/sitemap-video.xml</code> — video attachments</li>
     </ul>
-    <pre><code>sudo systemctl status metamanager-webp-daemon</code></pre>
+
+    <h3>HTML Sitemap</h3>
+    <p><code>[mm_sitemap]</code> shortcode: post_types, taxonomies, depth, exclude, columns, show_date, order_by.</p>
+
+    <h3>Robots.txt</h3>
+    <p>Dynamic robots.txt with Disallow/Allow, crawl-delay, custom directives. Auto-appends Sitemap directive.</p>
+
+    <h3>Broken Link Checker</h3>
+    <p>Async via WP-Cron. Dashboard with HTTP codes, re-check, ignore, email alerts.</p>
+
+    <h3>Business Profile</h3>
+    <p>Name, type (40+ subtypes), address, phone, email, hours, geo, social profiles. Powers LocalBusiness JSON-LD. Exports vCard, JSON, CSV, iCal.</p>
+
+    <h3>Head &amp; RSS Cleanup</h3>
+    <p>Remove: generator, oEmbed, shortlink, WLW manifest, RSD, X-Pingback, X-Powered-By, DNS prefetch. RSS: generator, comments, excerpt-only.</p>
+
+    <h3>AI Discovery</h3>
+    <p><code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/.well-known/api-catalog</code>.</p>
 </section>
 
 <section id="media">
-    <h2>Media Processing</h2>
-
-    <h3>Lossless Compression</h3>
-    <p>JPEG (jpegtran), PNG (optipng), WebP (cwebp), AVIF (avifenc), video remux (ffmpeg). Files are only replaced if the result is smaller. Configurable optimization level 1-7 for PNG/WebP (default 2).</p>
+    <h2>Media Management</h2>
 
     <h3>Metadata Fields</h3>
     <table>
         <thead><tr><th>Field</th><th>Source</th><th>Bulk?</th></tr></thead>
         <tbody>
-            <tr><td>Title</td><td>WP Post Title</td><td>No</td></tr>
-            <tr><td>Description</td><td>WP Post Content</td><td>No</td></tr>
-            <tr><td>Caption</td><td>WP Excerpt</td><td>No</td></tr>
-            <tr><td>Alt Text</td><td>WP Alt Field</td><td>No</td></tr>
-            <tr><td>Creator</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Creator Type</td><td>Person / Organization</td><td>Yes</td></tr>
-            <tr><td>Copyright</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Owner</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Publisher</td><td>Site name (auto)</td><td>Yes</td></tr>
-            <tr><td>Website</td><td>Site URL (auto)</td><td>Yes</td></tr>
-            <tr><td>Headline</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Credit</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Keywords</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Date Created</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Rating</td><td>Per-image field (0-5)</td><td>Yes</td></tr>
-            <tr><td>City</td><td>Per-image field / Geocode</td><td>Yes</td></tr>
-            <tr><td>State</td><td>Per-image field / Geocode</td><td>Yes</td></tr>
-            <tr><td>Country</td><td>Per-image field / Geocode</td><td>Yes</td></tr>
-            <tr><td>License URL</td><td>Per-image field</td><td>Yes</td></tr>
-            <tr><td>Acquire License URL</td><td>Per-image field</td><td>Yes</td></tr>
+            <tr><td>Title, Description, Caption, Alt Text</td><td>WP fields</td><td>No</td></tr>
+            <tr><td>Creator, Creator Type</td><td>Per-image (Person/Org)</td><td>Yes</td></tr>
+            <tr><td>Copyright, Owner, Headline, Credit</td><td>Per-image</td><td>Yes</td></tr>
+            <tr><td>Publisher, Website</td><td>Site name/URL (auto)</td><td>Yes</td></tr>
+            <tr><td>Keywords, Date Created, Rating</td><td>Per-image</td><td>Yes</td></tr>
+            <tr><td>City, State, Country</td><td>Geocode or manual</td><td>Yes</td></tr>
+            <tr><td>License URL, Acquire License URL</td><td>Per-image</td><td>Yes</td></tr>
         </tbody>
     </table>
-
-    <h3>Creator Type</h3>
-    <p>Entity type for schema.org creator output. <strong>Person</strong> for individuals, <strong>Organization</strong> for businesses. Stored as <code>mm_creator_type</code> and used in ImageObject schema. Editor select + bulk control.</p>
 
     <h3>Geolocation Automations</h3>
-    <p>Reverse-geocode GPS coordinates to address fields automatically. When images have GPS EXIF data, the system queries the Google Geocoding API to populate City, State, and Country fields.</p>
-    <ul>
-        <li><strong>GPS import:</strong> Camera EXIF GPS → <code>_mm_gps_lat</code>, <code>_mm_gps_lon</code>, <code>_mm_gps_alt</code></li>
-        <li><strong>Reverse geocode:</strong> GPS → City, State, Country via Google API</li>
-        <li><strong>Bulk action:</strong> Select images in Media Library → Geocode</li>
-        <li><strong>Schema output:</strong> Location data feeds ImageObject and LocalBusiness JSON-LD</li>
-    </ul>
+    <p>Reverse-geocode GPS coordinates to address fields via Google Geocoding API. Bulk action: select images → Geocode.</p>
 
     <h3>Image Licensing</h3>
-    <p>Manage license and acquire-license URLs per image. All five attribution fields (<code>creator</code>, <code>creditText</code>, <code>copyrightNotice</code>, <code>license</code>, <code>acquireLicensePage</code>) are an all-or-nothing group for Google Image Metadata validation.</p>
+    <p>Five attribution fields (creator, creditText, copyrightNotice, license, acquireLicensePage) — all-or-nothing group for Google Image Metadata validation. Bulk action: Set Image Licensing.</p>
+
+    <h3>Media Library</h3>
     <ul>
-        <li><strong>Bulk action:</strong> Select images → Set Image Licensing</li>
-        <li><strong>License URL:</strong> Link to the license terms</li>
-        <li><strong>Acquire License URL:</strong> Link to purchase/obtain the license</li>
+        <li><strong>Columns:</strong> Compression status, Meta Sync status</li>
+        <li><strong>Bulk actions:</strong> Compress Lossless, Inject Site Info, Geocode, Set Image Licensing</li>
     </ul>
+</section>
 
-    <h3>Bidirectional Sync</h3>
-    <ul>
-        <li><strong>File to WordPress:</strong> On upload, ExifTool reads embedded tags and populates empty WordPress fields. Existing values are never overwritten.</li>
-        <li><strong>WordPress to File:</strong> After save, the daemon writes WordPress values back into the file.</li>
-    </ul>
-
-    <h3>Supported Formats</h3>
-    <table>
-        <thead><tr><th>Category</th><th>Formats</th><th>Write</th></tr></thead>
-        <tbody>
-            <tr><td>Images</td><td>JPEG, PNG, WebP, AVIF, GIF, TIFF</td><td>EXIF+IPTC+XMP</td></tr>
-            <tr><td>Video</td><td>MP4, QuickTime, 3GPP</td><td>QuickTime+XMP</td></tr>
-            <tr><td>Audio</td><td>MP3, MP4/M4A, FLAC, AIFF</td><td>ID3/QuickTime/Vorbis+XMP</td></tr>
-            <tr><td>Limited</td><td>AVI, WMV, WMA, WAV, PDF</td><td>XMP only</td></tr>
-            <tr><td>Read-only</td><td>MKV, WebM, OGV, OGG</td><td>Import only</td></tr>
-        </tbody>
-    </table>
-
-    <h3>Dashboard</h3>
-    <p>Top-level "Metamanager" menu with three queue tabs (WebP / Compression / Metadata), searchable history, cron event tracking, daemon health indicators, and bulk action controls. Auto-refreshes every 5 seconds.</p>
-
-    <h3>Media Library Columns</h3>
-    <ul>
-        <li><strong>Compression:</strong> Compressed / Partial / Not Compressed / N/A</li>
-        <li><strong>Meta Sync:</strong> Embedded / Queued / Not Embedded</li>
-    </ul>
-
-    <h3>Bulk Actions</h3>
-    <ul>
-        <li><strong>Compress Lossless:</strong> Queues compression for selected attachments</li>
-        <li><strong>Inject Site Info:</strong> Writes Publisher and Website into IPTC/XMP</li>
-        <li><strong>Geocode:</strong> Reverse-geodes GPS to City/State/Country via Google API</li>
-        <li><strong>Set Image Licensing:</strong> Sets license and acquire-license URLs</li>
-    </ul>
-
-    <h3>Write-back Verification</h3>
-    <p>After the daemon writes metadata, it re-reads the file to verify values match. Discrepancies shown on attachment edit screen.</p>
-
-    <h3>WP-CLI</h3>
-    <pre><code>wp metamanager compress --all
+<section id="cli">
+    <h2>WP-CLI</h2>
+    <pre><code># Compression
+wp metamanager compress --all
 wp metamanager compress --post-id=123
+
+# Metadata
 wp metamanager embed --all
 wp metamanager embed --post-id=123
 wp metamanager import --post-id=123
+
+# Queue &amp; status
 wp metamanager queue status
 wp metamanager scan
-wp metamanager stats</code></pre>
-</section>
+wp metamanager stats
 
-<section id="seo">
-    <h2>SEO Features</h2>
-
-    <h3>Titles and Descriptions</h3>
-    <p>Per-post/page/term/user title and description with template tokens: <code>%%sitetitle%%</code>, <code>%%post_title%%</code>, <code>%%sep%%</code>, <code>%%author_name%%</code>, <code>%%search_query%%</code>, <code>%%current_year%%</code>, <code>%%category%%</code>, <code>%%term_title%%</code>.</p>
-
-    <h3>Open Graph and Twitter</h3>
-    <p>og:type, og:title, og:description, og:image (with dimensions/type/alt), og:video, og:audio, article timestamps. Twitter/X cards with twitter:card, twitter:creator from author profile.</p>
-
-    <h3>Schema.org JSON-LD</h3>
-    <p>Emits a @graph on every page with nodes for WebSite, WebPage, BreadcrumbList, Article, BlogPosting, Person, LocalBusiness, ImageObject, VideoObject, AudioObject, DigitalDocument, Product, Event, Service, HowTo, FAQPage.</p>
-
-    <h3>Custom Post Types (SiteOrigin Page Builder Integration)</h3>
-    <table>
-        <thead><tr><th>Post Type</th><th>Schema Type</th><th>Key Fields</th></tr></thead>
-        <tbody>
-            <tr><td>mm_event</td><td>Event</td><td>Start/end date, location, organizer, price, status, attendance mode</td></tr>
-            <tr><td>mm_service</td><td>Service</td><td>Type, area, price, booking URL, duration</td></tr>
-            <tr><td>mm_how_to</td><td>HowTo</td><td>Total time, cost, supplies, tools, steps</td></tr>
-            <tr><td>mm_faq_page</td><td>FAQPage</td><td>Up to 20 Q&A pairs</td></tr>
-        </tbody>
-    </table>
-    <p>All schema CPTs are integrated with <strong>SiteOrigin Page Builder</strong> via <code>siteorigin_panels_post_types</code> filter and settings sync. Panels data is stored and rendered correctly on all schema post types.</p>
-
-    <h3>Page Templates</h3>
-    <p>mm-about (AboutPage), mm-contact (ContactPage), mm-calendar (Calendar). Auto-generated from business profile and events.</p>
-
-    <h3>XML Sitemaps</h3>
-    <p>/sitemap.xml (index), /sitemap-post-{type}.xml, /sitemap-tax-{taxonomy}.xml, /sitemap-media.xml, /sitemap-video.xml. Ping Google and Bing on publish.</p>
-
-    <h3>HTML Sitemap</h3>
-    <p><code>[mm_sitemap]</code> shortcode with attributes: post_types, taxonomies, depth, exclude, columns, show_date, order_by.</p>
-
-    <h3>Robots.txt</h3>
-    <p>Dynamic robots.txt with configurable Disallow/Allow, crawl-delay, custom directives. Auto-appends Sitemap directive.</p>
-
-    <h3>Broken Link Checker</h3>
-    <p>Async checking via WP-Cron. Dashboard with HTTP codes, re-check, ignore, email alerts. Configurable check interval and timeout.</p>
-
-    <h3>Business Profile</h3>
-    <p>Name, type, address, phone, email, hours, geo, social profiles. Powers LocalBusiness JSON-LD. Gutenberg block, shortcode, widget for contact card. Exports vCard, JSON, CSV, iCal.</p>
-
-    <h3>Head Cleanup</h3>
-    <p>Remove: generator tag, oEmbed links, shortlink, WLW manifest, RSD link, X-Pingback header, X-Powered-By header, DNS prefetch.</p>
-
-    <h3>RSS Feed Cleanup</h3>
-    <p>Remove generator, strip comment elements, excerpt-only, custom title, copyright.</p>
-
-    <h3>AI Discovery</h3>
-    <p>/llms.txt, /llms-full.txt, /.well-known/api-catalog for AI agent discoverability.</p>
-
-    <h3>WP-CLI</h3>
-    <pre><code>wp metamanager metadata export [--format=pretty]
+# SEO &amp; schema
+wp metamanager metadata export [--format=pretty]
 wp metamanager metadata import settings.json
 wp metamanager metadata reset
 wp metamanager metadata check-links --all
@@ -186,18 +135,17 @@ wp metamanager metadata schema-test https://example.com/page</code></pre>
 <section id="settings">
     <h2>Settings</h2>
     <table>
-        <thead><tr><th>Setting</th><th>Default</th><th>What It Does</th></tr></thead>
+        <thead><tr><th>Setting</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-            <tr><td>Compression level</td><td>2</td><td>PNG/WebP optimization effort (1-7). JPEG always max.</td></tr>
-            <tr><td>Max batch size</td><td>50</td><td>Files per batch cycle (10-500). Auto-reduced under memory pressure.</td></tr>
-            <tr><td>Max revisions</td><td>36</td><td>Post revisions limit. 0 = unlimited.</td></tr>
-            <tr><td>Failure notifications</td><td>Off</td><td>Email on job failure.</td></tr>
-            <tr><td>REST API disabled</td><td>Off</td><td>Disable all Metamanager REST endpoints.</td></tr>
-            <tr><td>REST API IP allowlist</td><td>Empty</td><td>Comma-separated IPs. Empty = no restriction.</td></tr>
-            <tr><td>Upload receipt CC</td><td>Empty</td><td>Extra CC address for upload receipts.</td></tr>
-            <tr><td>Auto provenance</td><td>On</td><td>Embed Publisher (site name) and Website (site URL) in metadata.</td></tr>
-            <tr><td>Google Geocoding API key</td><td>Empty</td><td>For reverse-geocoding GPS to address fields.</td></tr>
-            <tr><td>Delete data on uninstall</td><td>Off</td><td>Remove all data when plugin is deleted.</td></tr>
+            <tr><td>Compression level</td><td>2</td><td>PNG/WebP optimization (1-7)</td></tr>
+            <tr><td>Max batch size</td><td>50</td><td>Files per batch (10-500)</td></tr>
+            <tr><td>Max revisions</td><td>36</td><td>Post revisions limit</td></tr>
+            <tr><td>Failure notifications</td><td>Off</td><td>Email on job failure</td></tr>
+            <tr><td>REST API disabled</td><td>Off</td><td>Disable REST endpoints</td></tr>
+            <tr><td>REST API IP allowlist</td><td>Empty</td><td>Comma-separated IPs</td></tr>
+            <tr><td>Auto provenance</td><td>On</td><td>Embed Publisher + Website</td></tr>
+            <tr><td>Google Geocoding API key</td><td>Empty</td><td>For reverse-geocoding</td></tr>
+            <tr><td>Delete data on uninstall</td><td>Off</td><td>Remove all data on delete</td></tr>
         </tbody>
     </table>
 
@@ -208,29 +156,19 @@ wp metamanager metadata schema-test https://example.com/page</code></pre>
             <tr><td>GET</td><td>/metamanager/v1/status</td><td>Daemon health and tool detection</td></tr>
             <tr><td>GET</td><td>/metamanager/v1/jobs</td><td>Job history (paginated)</td></tr>
             <tr><td>GET</td><td>/metamanager/v1/jobs/{id}</td><td>Single job details</td></tr>
-            <tr><td>POST</td><td>/metamanager/v1/compression-status</td><td>Bulk compression status check</td></tr>
+            <tr><td>POST</td><td>/metamanager/v1/compression-status</td><td>Bulk compression status</td></tr>
         </tbody>
     </table>
 
     <h3>Multisite</h3>
-    <p>Network activation creates DB tables and schedules cron on every site. New sites handled via wp_initialize_site hook.</p>
-
-    <h3>Updating</h3>
-    <p>Updates appear in Dashboard → Updates. After updating, restart daemons: <code>sudo systemctl restart metamanager-compress-daemon metamanager-meta-daemon metamanager-webp-daemon</code></p>
+    <p>Network activation creates DB tables and schedules cron on every site.</p>
 </section>
 
-<section id="install">
-    <h2>Installation</h2>
-    <h3>Requirements</h3>
-    <ul>
-        <li>WordPress 6.2+, PHP 8.0+</li>
-        <li>Daemon package: <code>sudo apt install metamanager</code></li>
-    </ul>
-    <h3>Plugin Install</h3>
-    <pre><code>wp plugin install metamanager --activate</code></pre>
-    <h3>Verify</h3>
-    <pre><code>systemctl status metamanager-compress-daemon
-systemctl status metamanager-meta-daemon
-systemctl status metamanager-webp-daemon</code></pre>
-    <p>Links: <a href="https://github.com/richardkentgates/metamanager-plugin" target="_blank">GitHub</a> · <a href="https://github.com/richardkentgates/metamanager" target="_blank">Daemons</a></p>
+<section id="links">
+    <h2>Links</h2>
+    <div class="hero-actions">
+        <a href="https://metamanager.richardkentgates.com" class="btn btn-primary">← System Overview</a>
+        <a href="https://github.com/richardkentgates/metamanager-plugin" class="btn btn-outline" target="_blank" rel="noopener">Plugin GitHub ↗</a>
+        <a href="https://github.com/richardkentgates/metamanager" class="btn btn-outline" target="_blank" rel="noopener">Daemons GitHub ↗</a>
+    </div>
 </section>
