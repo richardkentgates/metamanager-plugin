@@ -149,7 +149,7 @@ Updates" link on the Plugins page forces an immediate re-check.
 
 Daemon updates are handled by OS apt inside the GCM maintenance window — the
 server's apt channel (test/stable) determines which version installs. The
-plugin's `MM_Daemon_Updater` is display-only (reads
+plugin's `MM_Status` is display-only (reads
 `/usr/local/lib/metamanager/VERSION` for the dashboard); it never triggers
 updates.
 
