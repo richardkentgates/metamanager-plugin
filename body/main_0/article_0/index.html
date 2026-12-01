@@ -1,23 +1,14 @@
-<div style="margin-bottom:2rem;">
-    <p style="font-size:1.15rem;color:#555;margin-bottom:1.5rem;">WordPress plugin for Schema.org structured data, SEO, sitemaps, social cards, custom post types, and media management. Part of the <a href="https://metamanager.richardkentgates.com">Metamanager system</a>.</p>
-    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-        <a href="https://metamanager.richardkentgates.com" class="btn btn-primary">← System Overview</a>
-        <a href="#cli" class="btn btn-outline">WP-CLI</a>
-        <a href="#settings" class="btn btn-outline">Settings</a>
-    </div>
-</div>
-
 <section id="overview">
     <h2>What This Plugin Does</h2>
     <p>Metamanager manages every layer of your site's metadata from the WordPress dashboard — structured data for search engines and AI crawlers, SEO configuration, social media cards, sitemaps, media metadata, and more.</p>
     <div class="layer-grid">
         <div class="layer-card layer-web">
-            <div class="layer-title">SEO &amp; Social</div>
+            <div class="layer-title">SEO & Social</div>
             <ul>
                 <li>Schema.org JSON-LD (20+ types)</li>
-                <li>XML &amp; HTML sitemaps</li>
-                <li>Open Graph &amp; Twitter cards</li>
-                <li>SEO titles &amp; descriptions</li>
+                <li>XML & HTML sitemaps</li>
+                <li>Open Graph & Twitter cards</li>
+                <li>SEO titles & descriptions</li>
                 <li>Robots.txt management</li>
                 <li>Broken link checker</li>
                 <li>Business profile (LocalBusiness)</li>
@@ -113,7 +104,7 @@
             <tr><td>Event (mm_event)</td><td>Events with location</td></tr>
             <tr><td>Service (mm_service)</td><td>Services with booking</td></tr>
             <tr><td>HowTo (mm_how_to)</td><td>Step-by-step guides</td></tr>
-            <tr><td>FAQPage (mm_faq_page)</td><td>Q&amp;A pairs</td></tr>
+            <tr><td>FAQPage (mm_faq_page)</td><td>Q&A pairs</td></tr>
             <tr><td>ReserveAction</td><td>Bookings</td></tr>
         </tbody>
     </table>
@@ -124,7 +115,7 @@
             <tr><td>mm_event</td><td>Event</td><td>Start/end, location, organizer, price</td></tr>
             <tr><td>mm_service</td><td>Service</td><td>Type, area served, booking URL</td></tr>
             <tr><td>mm_how_to</td><td>HowTo</td><td>Steps, tools, supplies, cost</td></tr>
-            <tr><td>mm_faq_page</td><td>FAQPage</td><td>Up to 20 Q&amp;A pairs</td></tr>
+            <tr><td>mm_faq_page</td><td>FAQPage</td><td>Up to 20 Q&A pairs</td></tr>
         </tbody>
     </table>
     <p>All CPTs integrated with <strong>SiteOrigin Page Builder</strong> via <code>siteorigin_panels_post_types</code> filter + settings sync.</p>
@@ -153,16 +144,16 @@
         <li><strong>Open Graph:</strong> og:type, og:title, og:description, og:image, og:video, og:audio</li>
         <li><strong>Twitter/X:</strong> twitter:card, twitter:creator, twitter:title, twitter:description</li>
     </ul>
-    <h3>SEO Titles &amp; Descriptions</h3>
+    <h3>SEO Titles & Descriptions</h3>
     <p>Template tokens: <code>%%sitetitle%%</code>, <code>%%post_title%%</code>, <code>%%sep%%</code>, <code>%%author_name%%</code>, <code>%%search_query%%</code>, <code>%%current_year%%</code>.</p>
-    <h3>Head &amp; RSS Cleanup</h3>
+    <h3>Head & RSS Cleanup</h3>
     <p>Remove generator, oEmbed, shortlink, WLW manifest, RSD, X-Pingback, X-Powered-By, DNS prefetch. RSS: generator, comments, excerpt-only.</p>
     <h3>AI Discoverability</h3>
     <p>Machine-readable files for AI crawlers: <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/.well-known/api-catalog</code>.</p>
 </section>
 
 <section id="business">
-    <h2>Business Profile &amp; Authors</h2>
+    <h2>Business Profile & Authors</h2>
     <p>Business Profile: name, type (40+ LocalBusiness subtypes), address, phone, email, hours, geo, social profiles. Powers LocalBusiness JSON-LD. Exports vCard, JSON, CSV, iCal.</p>
     <p>Author Profiles: per-author Person JSON-LD, author archive pages with structured data, social links (sameAs).</p>
     <p>Broken Link Checker: async via WP-Cron. Dashboard with HTTP codes, re-check, ignore, email alerts.</p>
@@ -242,12 +233,12 @@ wp metamanager embed --all
 wp metamanager embed --post-id=123
 wp metamanager import --post-id=123
 
-# Queue &amp; status
+# Queue & status
 wp metamanager queue status
 wp metamanager scan
 wp metamanager stats
 
-# SEO &amp; schema
+# SEO & schema
 wp metamanager metadata export [--format=pretty]
 wp metamanager metadata import settings.json
 wp metamanager metadata reset
