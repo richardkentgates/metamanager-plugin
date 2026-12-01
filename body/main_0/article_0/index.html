@@ -1,54 +1,48 @@
-<!-- Hero -->
 <div style="margin-bottom:2rem;">
-    <p style="font-size:1.15rem;color:#666;margin-bottom:1.5rem;">WordPress plugin for Schema.org structured data, SEO, sitemaps, social cards, custom post types, and media management. Part of the <a href="https://metamanager.richardkentgates.com">Metamanager system</a>.</p>
-    <div style="display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;">
-        <a href="https://metamanager.richardkentgates.com" style="padding:12px 24px;background:#2d8cf0;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← System Overview</a>
-        <a href="#cli" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;">WP-CLI</a>
-        <a href="#settings" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;">Settings</a>
+    <p style="font-size:1.15rem;color:#555;margin-bottom:1.5rem;">WordPress plugin for Schema.org structured data, SEO, sitemaps, social cards, custom post types, and media management. Part of the <a href="https://metamanager.richardkentgates.com">Metamanager system</a>.</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="https://metamanager.richardkentgates.com" class="btn btn-primary">← System Overview</a>
+        <a href="#cli" class="btn btn-outline">WP-CLI</a>
+        <a href="#settings" class="btn btn-outline">Settings</a>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;">
-        <div>
-            <h3>Schema.org</h3>
+</div>
+
+<section id="overview">
+    <h2>What This Plugin Does</h2>
+    <p>Metamanager manages every layer of your site's metadata from the WordPress dashboard — structured data for search engines and AI crawlers, SEO configuration, social media cards, sitemaps, media metadata, and more.</p>
+    <div class="layer-grid">
+        <div class="layer-card layer-web">
+            <div class="layer-title">SEO &amp; Social</div>
             <ul>
-                <li>20+ JSON-LD types</li>
-                <li>40+ LocalBusiness subtypes</li>
-                <li>Custom post types (CPTs)</li>
-                <li>SiteOrigin Page Builder</li>
-                <li>Image licensing metadata</li>
-            </ul>
-        </div>
-        <div>
-            <h3>SEO &amp; Social</h3>
-            <ul>
-                <li>Titles &amp; descriptions</li>
-                <li>Open Graph &amp; Twitter</li>
+                <li>Schema.org JSON-LD (20+ types)</li>
                 <li>XML &amp; HTML sitemaps</li>
+                <li>Open Graph &amp; Twitter cards</li>
+                <li>SEO titles &amp; descriptions</li>
                 <li>Robots.txt management</li>
                 <li>Broken link checker</li>
+                <li>Business profile (LocalBusiness)</li>
+                <li>Author profiles</li>
+                <li>AI discoverability (llms.txt)</li>
             </ul>
         </div>
-        <div>
-            <h3>Media</h3>
+        <div class="layer-card layer-media">
+            <div class="layer-title">Media Management</div>
             <ul>
                 <li>18 metadata fields</li>
                 <li>Geolocation automations</li>
                 <li>Creator type (Person/Org)</li>
+                <li>Image licensing</li>
+                <li>Lossless compression</li>
+                <li>WebP generation</li>
+                <li>Bidirectional sync</li>
                 <li>4 bulk actions</li>
                 <li>Write-back verification</li>
             </ul>
         </div>
     </div>
-</div>
-
-<!-- Overview -->
-<section id="overview">
-    <h2>What This Plugin Does</h2>
-    <p>Metamanager manages every layer of your site's metadata from the WordPress dashboard. It covers structured data for search engines and AI crawlers, SEO configuration, social media cards, sitemaps, media metadata, and more.</p>
-    <p>For the OS daemons that handle compression and file metadata outside PHP, see the <a href="https://metamanager.richardkentgates.com">Metamanager system overview</a>.</p>
 </section>
 
-<!-- Metadata Fields -->
-<section id="metadata-fields">
+<section id="metadata">
     <h2>Metadata Fields</h2>
     <p>Per-image metadata fields embedded into files via ExifTool (daemon required for write-back).</p>
     <table>
@@ -74,78 +68,71 @@
             <tr><td>Acquire License URL</td><td>Per-image field</td><td>Yes</td></tr>
         </tbody>
     </table>
-    <h3>Creator Type</h3>
-    <p>Entity type for schema.org creator output. <strong>Person</strong> for individuals, <strong>Organization</strong> for businesses. Stored as <code>mm_creator_type</code>.</p>
-    <h3>Geolocation Automations</h3>
-    <p>Reverse-geocode GPS coordinates to address fields (City, State, Country) via Google Geocoding API. GPS EXIF data is imported automatically. Bulk action: select images → Geocode.</p>
-    <h3>Image Licensing</h3>
-    <p>Five attribution fields (creator, creditText, copyrightNotice, license, acquireLicensePage) — all-or-nothing group for Google Image Metadata validation. Bulk action: Set Image Licensing.</p>
+</section>
+
+<section id="geolocation">
+    <h2>Geolocation Automations</h2>
+    <p>Reverse-geocode GPS coordinates to address fields via Google Geocoding API. GPS EXIF data is imported automatically on upload.</p>
+    <ul>
+        <li><strong>GPS import:</strong> Camera EXIF → <code>_mm_gps_lat</code>, <code>_mm_gps_lon</code>, <code>_mm_gps_alt</code></li>
+        <li><strong>Reverse geocode:</strong> GPS → City, State, Country</li>
+        <li><strong>Bulk action:</strong> Select images → Geocode</li>
+        <li><strong>Schema output:</strong> Location feeds ImageObject and LocalBusiness JSON-LD</li>
+    </ul>
+</section>
+
+<section id="licensing">
+    <h2>Image Licensing</h2>
+    <p>Five attribution fields (creator, creditText, copyrightNotice, license, acquireLicensePage) — all-or-nothing group for Google Image Metadata validation.</p>
+    <ul>
+        <li><strong>Bulk action:</strong> Select images → Set Image Licensing</li>
+        <li><strong>Creator Type:</strong> Person or Organization for schema output</li>
+    </ul>
     <h3>Bulk Actions</h3>
     <ul>
-        <li><strong>Compress Lossless</strong> — queues compression for selected attachments</li>
-        <li><strong>Inject Site Info</strong> — writes Publisher and Website into IPTC/XMP</li>
-        <li><strong>Geocode</strong> — reverse-geocodes GPS to City/State/Country</li>
-        <li><strong>Set Image Licensing</strong> — sets license and acquire-license URLs</li>
-    </ul>
-    <h3>Write-back Verification</h3>
-    <p>After the daemon writes metadata, it re-reads the file to verify values match. Discrepancies shown on the attachment edit screen.</p>
-</section>
-
-<!-- Open Graph -->
-<section id="open-graph">
-    <h2>Open Graph &amp; Twitter/X Cards</h2>
-    <p>Social media metadata for rich link previews.</p>
-    <ul>
-        <li><strong>Open Graph:</strong> og:type, og:title, og:description, og:image (with dimensions, type, alt), og:video, og:audio, article timestamps</li>
-        <li><strong>Twitter/X:</strong> twitter:card, twitter:creator (from author profile), twitter:title, twitter:description, twitter:image</li>
+        <li><strong>Compress Lossless</strong> — queues compression</li>
+        <li><strong>Inject Site Info</strong> — writes Publisher + Website</li>
+        <li><strong>Geocode</strong> — GPS → address fields</li>
+        <li><strong>Set Image Licensing</strong> — license + acquire URLs</li>
     </ul>
 </section>
 
-<!-- Schema.org -->
 <section id="schema">
     <h2>Schema.org Structured Data</h2>
-    <p>Emits a <code>@graph</code> on every page with the correct nodes for your content type. Output validated against Google's structured data requirements.</p>
-    <h3>Schema Types</h3>
+    <p>Emits a <code>@graph</code> on every page with correct nodes for your content type.</p>
     <table>
-        <thead><tr><th>Type</th><th>Used For</th><th>Key Properties</th></tr></thead>
+        <thead><tr><th>Type</th><th>Used For</th></tr></thead>
         <tbody>
-            <tr><td>WebSite</td><td>Site-wide</td><td>name, url, searchAction</td></tr>
-            <tr><td>WebPage</td><td>Every page</td><td>name, description, datePublished, dateModified</td></tr>
-            <tr><td>BreadcrumbList</td><td>Navigation</td><td>itemListElement (position, name, item)</td></tr>
-            <tr><td>Article / BlogPosting</td><td>Posts</td><td>headline, author, datePublished, image</td></tr>
-            <tr><td>Person</td><td>Authors</td><td>name, url, sameAs</td></tr>
-            <tr><td>LocalBusiness</td><td>Business profile</td><td>address, geo, openingHours, telephone</td></tr>
-            <tr><td>ImageObject</td><td>Images</td><td>contentUrl, width, height, license, acquireLicensePage</td></tr>
-            <tr><td>VideoObject</td><td>Videos</td><td>embedUrl, duration, uploadDate</td></tr>
-            <tr><td>AudioObject</td><td>Audio</td><td>contentUrl, duration</td></tr>
-            <tr><td>Product</td><td>Products</td><td>offers, brand, review</td></tr>
-            <tr><td>Event</td><td>mm_event CPT</td><td>startDate, endDate, location, offers, organizer</td></tr>
-            <tr><td>Service</td><td>mm_service CPT</td><td>provider, areaServed, offers, serviceType</td></tr>
-            <tr><td>HowTo</td><td>mm_how_to CPT</td><td>step, tool, supply, totalTime, estimatedCost</td></tr>
-            <tr><td>FAQPage</td><td>mm_faq_page CPT</td><td>mainEntity (Question/Answer pairs)</td></tr>
-            <tr><td>ReserveAction</td><td>Bookings</td><td>object (Service), target (EntryPoint)</td></tr>
+            <tr><td>WebSite, WebPage, BreadcrumbList</td><td>Site-wide structure</td></tr>
+            <tr><td>Article, BlogPosting</td><td>Posts</td></tr>
+            <tr><td>LocalBusiness (40+ subtypes)</td><td>Business profile</td></tr>
+            <tr><td>Person</td><td>Authors</td></tr>
+            <tr><td>ImageObject</td><td>Images with licensing</td></tr>
+            <tr><td>VideoObject, AudioObject</td><td>Media</td></tr>
+            <tr><td>Product</td><td>Products with offers</td></tr>
+            <tr><td>Event (mm_event)</td><td>Events with location</td></tr>
+            <tr><td>Service (mm_service)</td><td>Services with booking</td></tr>
+            <tr><td>HowTo (mm_how_to)</td><td>Step-by-step guides</td></tr>
+            <tr><td>FAQPage (mm_faq_page)</td><td>Q&amp;A pairs</td></tr>
+            <tr><td>ReserveAction</td><td>Bookings</td></tr>
         </tbody>
     </table>
-    <h3>LocalBusiness Subtypes</h3>
-    <p>40+ LocalBusiness subtypes: Restaurant, Hotel, Store, MedicalBusiness, AutomotiveBusiness, HomeAndConstructionBusiness, and more. Selected via Business Profile settings.</p>
     <h3>Custom Post Types (SiteOrigin Page Builder)</h3>
     <table>
         <thead><tr><th>Post Type</th><th>Schema</th><th>Fields</th></tr></thead>
         <tbody>
-            <tr><td>mm_event</td><td>Event</td><td>Start/end date, location, organizer, price, status, attendance mode</td></tr>
-            <tr><td>mm_service</td><td>Service</td><td>Type, area served, price, booking URL, duration</td></tr>
-            <tr><td>mm_how_to</td><td>HowTo</td><td>Total time, cost, supplies, tools, steps</td></tr>
+            <tr><td>mm_event</td><td>Event</td><td>Start/end, location, organizer, price</td></tr>
+            <tr><td>mm_service</td><td>Service</td><td>Type, area served, booking URL</td></tr>
+            <tr><td>mm_how_to</td><td>HowTo</td><td>Steps, tools, supplies, cost</td></tr>
             <tr><td>mm_faq_page</td><td>FAQPage</td><td>Up to 20 Q&amp;A pairs</td></tr>
         </tbody>
     </table>
-    <p>All schema CPTs integrated with <strong>SiteOrigin Page Builder</strong> via <code>siteorigin_panels_post_types</code> filter and settings sync.</p>
+    <p>All CPTs integrated with <strong>SiteOrigin Page Builder</strong> via <code>siteorigin_panels_post_types</code> filter + settings sync.</p>
 </section>
 
-<!-- Sitemaps -->
 <section id="sitemaps">
     <h2>Sitemaps</h2>
     <h3>XML Sitemaps</h3>
-    <p>Auto-generated sitemap index with per-type and per-taxonomy sitemaps. Pings Google and Bing on publish.</p>
     <ul>
         <li><code>/sitemap.xml</code> — index</li>
         <li><code>/sitemap-post-{type}.xml</code> — per post type</li>
@@ -154,60 +141,39 @@
         <li><code>/sitemap-video.xml</code> — video attachments</li>
     </ul>
     <h3>HTML Sitemap</h3>
-    <p><code>[mm_sitemap]</code> shortcode with attributes: post_types, taxonomies, depth, exclude, columns, show_date, order_by.</p>
+    <p><code>[mm_sitemap]</code> shortcode with post_types, taxonomies, depth, exclude, columns, show_date, order_by.</p>
     <h3>Robots.txt</h3>
-    <p>Dynamic robots.txt with configurable Disallow/Allow, crawl-delay, custom directives. Auto-appends Sitemap directive.</p>
+    <p>Dynamic robots.txt with Disallow/Allow, crawl-delay, custom directives. Auto-appends Sitemap directive.</p>
 </section>
 
-<!-- Link Checker -->
-<section id="links">
-    <h2>Broken Link Checker</h2>
-    <p>Async checking via WP-Cron. Dashboard with HTTP codes, re-check, ignore, email alerts. Configurable check interval and timeout.</p>
-</section>
-
-<!-- Business Profile -->
-<section id="business-profile">
-    <h2>Business Profile</h2>
-    <p>Name, type (40+ LocalBusiness subtypes), address, phone, email, hours, geo, social profiles. Powers LocalBusiness JSON-LD. Gutenberg block, shortcode, widget for contact card. Exports vCard, JSON, CSV, iCal.</p>
-    <h3>Head Cleanup</h3>
-    <p>Remove: generator tag, oEmbed links, shortlink, WLW manifest, RSD link, X-Pingback, X-Powered-By, DNS prefetch.</p>
-    <h3>RSS Feed Cleanup</h3>
-    <p>Remove generator, strip comment elements, excerpt-only, custom title, copyright.</p>
-</section>
-
-<!-- Authors -->
-<section id="authors">
-    <h2>Author Profiles</h2>
-    <p>Per-author schema output (Person JSON-LD). Author archive pages with proper structured data. Social profile links (sameAs).</p>
-</section>
-
-<!-- AI Features -->
-<section id="ai">
-    <h2>AI Integration</h2>
-    <h3>Web Discoverability (for AI crawlers)</h3>
-    <p>Machine-readable files that help AI search engines and crawlers understand your site:</p>
+<section id="social">
+    <h2>Social Cards</h2>
+    <p>Open Graph and Twitter/X metadata for rich link previews.</p>
     <ul>
-        <li><code>/llms.txt</code> — site summary for large language models</li>
-        <li><code>/llms-full.txt</code> — full site content for LLMs</li>
-        <li><code>/.well-known/api-catalog</code> — API discovery for AI agents</li>
+        <li><strong>Open Graph:</strong> og:type, og:title, og:description, og:image, og:video, og:audio</li>
+        <li><strong>Twitter/X:</strong> twitter:card, twitter:creator, twitter:title, twitter:description</li>
     </ul>
-    <h3>Dashboard AI Enablement</h3>
-    <p>WordPress AI framework integration (Coworker) for AI-assisted content management in the dashboard. Connectors for Google AI provider. Configured via Settings → Connectors.</p>
+    <h3>SEO Titles &amp; Descriptions</h3>
+    <p>Template tokens: <code>%%sitetitle%%</code>, <code>%%post_title%%</code>, <code>%%sep%%</code>, <code>%%author_name%%</code>, <code>%%search_query%%</code>, <code>%%current_year%%</code>.</p>
+    <h3>Head &amp; RSS Cleanup</h3>
+    <p>Remove generator, oEmbed, shortlink, WLW manifest, RSD, X-Pingback, X-Powered-By, DNS prefetch. RSS: generator, comments, excerpt-only.</p>
+    <h3>AI Discoverability</h3>
+    <p>Machine-readable files for AI crawlers: <code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/.well-known/api-catalog</code>.</p>
 </section>
 
-<!-- Media -->
+<section id="business">
+    <h2>Business Profile &amp; Authors</h2>
+    <p>Business Profile: name, type (40+ LocalBusiness subtypes), address, phone, email, hours, geo, social profiles. Powers LocalBusiness JSON-LD. Exports vCard, JSON, CSV, iCal.</p>
+    <p>Author Profiles: per-author Person JSON-LD, author archive pages with structured data, social links (sameAs).</p>
+    <p>Broken Link Checker: async via WP-Cron. Dashboard with HTTP codes, re-check, ignore, email alerts.</p>
+</section>
+
 <section id="media">
     <h2>Media Processing</h2>
     <h3>Lossless Compression</h3>
-    <p>JPEG (jpegtran), PNG (optipng), WebP (cwebp), AVIF (avifenc), video remux (ffmpeg). Files only replaced if strictly smaller. Optimization level 1-7 for PNG/WebP (default 2).</p>
+    <p>JPEG (jpegtran), PNG (optipng), WebP (cwebp), AVIF (avifenc), video remux (ffmpeg). Files only replaced if strictly smaller.</p>
     <h3>WebP Generation</h3>
-    <p>Dedicated WebP pipeline with own queue, daemon, and status. Auto-generates WebP for JPEG/PNG uploads via <code>cwebp</code> (quality 80).</p>
-    <h3>Bidirectional Sync</h3>
-    <ul>
-        <li><strong>File → WordPress:</strong> ExifTool reads embedded tags, populates empty fields</li>
-        <li><strong>WordPress → File:</strong> Daemon writes values back after save</li>
-        <li><strong>Verification:</strong> Re-reads file to confirm values match</li>
-    </ul>
+    <p>Dedicated pipeline with own queue, daemon, and status. Auto-generates WebP for JPEG/PNG uploads via <code>cwebp</code> (quality 80).</p>
     <h3>Supported Formats</h3>
     <table>
         <thead><tr><th>Category</th><th>Formats</th><th>Write</th></tr></thead>
@@ -219,53 +185,52 @@
             <tr><td>Read-only</td><td>MKV, WebM, OGV, OGG</td><td>Import only</td></tr>
         </tbody>
     </table>
+</section>
+
+<section id="sync">
+    <h2>Bidirectional Sync</h2>
+    <ul>
+        <li><strong>File → WordPress:</strong> ExifTool reads embedded tags, populates empty fields</li>
+        <li><strong>WordPress → File:</strong> Daemon writes values back after save</li>
+        <li><strong>Verification:</strong> Re-reads file to confirm values match</li>
+    </ul>
     <h3>Media Library</h3>
     <ul>
         <li><strong>Columns:</strong> Compression status, Meta Sync status</li>
-        <li><strong>Dashboard:</strong> Three queue tabs (WebP / Compression / Metadata), searchable history, cron tracking, daemon health, auto-refresh every 5 seconds</li>
+        <li><strong>Dashboard:</strong> Three queue tabs (WebP / Compression / Metadata), searchable history, daemon health</li>
     </ul>
 </section>
 
-<!-- Installation -->
 <section id="installation">
     <h2>Installation</h2>
     <h3>Requirements</h3>
     <ul>
         <li>WordPress 6.2+, PHP 8.0+</li>
-        <li>Daemon package (for media processing): see <a href="https://metamanager.richardkentgates.com#installation">system installation</a></li>
+        <li>Daemon package (for media processing): <a href="https://metamanager.richardkentgates.com#installation">system install</a></li>
     </ul>
     <h3>Plugin Install</h3>
     <pre><code>wp plugin install metamanager --activate</code></pre>
     <p>For the full system (plugin + daemons), see the <a href="https://metamanager.richardkentgates.com">Metamanager system overview</a>.</p>
 </section>
 
-<!-- Settings -->
 <section id="settings">
     <h2>Settings</h2>
     <table>
         <thead><tr><th>Setting</th><th>Default</th><th>Description</th></tr></thead>
         <tbody>
-            <tr><td>Compression level</td><td>2</td><td>PNG/WebP optimization (1-7). JPEG always max.</td></tr>
-            <tr><td>Max batch size</td><td>50</td><td>Files per batch (10-500). Auto-reduced under memory pressure.</td></tr>
-            <tr><td>Max revisions</td><td>36</td><td>Post revisions limit. 0 = unlimited.</td></tr>
-            <tr><td>Failure notifications</td><td>Off</td><td>Email on job failure.</td></tr>
-            <tr><td>REST API disabled</td><td>Off</td><td>Disable all Metamanager REST endpoints.</td></tr>
-            <tr><td>REST API IP allowlist</td><td>Empty</td><td>Comma-separated IPs. Empty = no restriction.</td></tr>
-            <tr><td>Upload receipt CC</td><td>Empty</td><td>Extra CC address for upload receipts.</td></tr>
-            <tr><td>Auto provenance</td><td>On</td><td>Embed Publisher (site name) and Website (site URL) in metadata.</td></tr>
-            <tr><td>Google Geocoding API key</td><td>Empty</td><td>For reverse-geocoding GPS to address fields.</td></tr>
-            <tr><td>Delete data on uninstall</td><td>Off</td><td>Remove all data when plugin is deleted.</td></tr>
+            <tr><td>Compression level</td><td>2</td><td>PNG/WebP optimization (1-7)</td></tr>
+            <tr><td>Max batch size</td><td>50</td><td>Files per batch (10-500)</td></tr>
+            <tr><td>Max revisions</td><td>36</td><td>Post revisions limit</td></tr>
+            <tr><td>Failure notifications</td><td>Off</td><td>Email on job failure</td></tr>
+            <tr><td>REST API disabled</td><td>Off</td><td>Disable REST endpoints</td></tr>
+            <tr><td>REST API IP allowlist</td><td>Empty</td><td>Comma-separated IPs</td></tr>
+            <tr><td>Auto provenance</td><td>On</td><td>Embed Publisher + Website</td></tr>
+            <tr><td>Google Geocoding API key</td><td>Empty</td><td>For reverse-geocoding</td></tr>
+            <tr><td>Delete data on uninstall</td><td>Off</td><td>Remove all data on delete</td></tr>
         </tbody>
     </table>
 </section>
 
-<!-- Multisite -->
-<section id="multisite">
-    <h2>Multisite</h2>
-    <p>Network activation creates DB tables and schedules cron on every site. New sites handled via <code>wp_initialize_site</code> hook.</p>
-</section>
-
-<!-- WP-CLI -->
 <section id="cli">
     <h2>WP-CLI</h2>
     <pre><code># Compression
@@ -292,28 +257,15 @@ wp metamanager metadata flush-rewrites
 wp metamanager metadata schema-test https://example.com/page</code></pre>
 </section>
 
-<!-- REST API -->
 <section id="rest-api">
     <h2>REST API</h2>
     <table>
         <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
         <tbody>
-            <tr><td>GET</td><td>/metamanager/v1/status</td><td>Daemon health and tool detection</td></tr>
+            <tr><td>GET</td><td>/metamanager/v1/status</td><td>Daemon health and tools</td></tr>
             <tr><td>GET</td><td>/metamanager/v1/jobs</td><td>Job history (paginated)</td></tr>
             <tr><td>GET</td><td>/metamanager/v1/jobs/{id}</td><td>Single job details</td></tr>
-            <tr><td>POST</td><td>/metamanager/v1/compression-status</td><td>Bulk compression status check</td></tr>
+            <tr><td>POST</td><td>/metamanager/v1/compression-status</td><td>Bulk compression status</td></tr>
         </tbody>
     </table>
-</section>
-
-<!-- Contributing -->
-<section id="contributing">
-    <h2>Contributing</h2>
-    <p>See the <a href="https://github.com/richardkentgates/metamanager-plugin/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">contributing guide</a> on GitHub.</p>
-    <h3>Links</h3>
-    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
-        <a href="https://metamanager.richardkentgates.com" style="padding:12px 24px;background:#2d8cf0;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← System Overview</a>
-        <a href="https://github.com/richardkentgates/metamanager-plugin" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;" target="_blank" rel="noopener">Plugin GitHub ↗</a>
-        <a href="https://github.com/richardkentgates/metamanager" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;" target="_blank" rel="noopener">Daemons GitHub ↗</a>
-    </div>
 </section>

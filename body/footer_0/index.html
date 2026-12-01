@@ -6,54 +6,39 @@
     <a href="https://github.com/richardkentgates/metamanager-plugin#multisite" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Multisite-compatible-brightgreen" alt="Multisite compatible"></a>
     <a href="https://phpstan.org" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/PHPStan-level%205-brightgreen" alt="PHPStan level 5"></a>
 </div>
-<p>Metamanager Plugin &mdash; Open Source under <a href="https://www.gnu.org/licenses/gpl-3.0" target="_blank" rel="noopener noreferrer">GPL 3.0 or later</a> &mdash; <a href="https://github.com/richardkentgates/metamanager-plugin" target="_blank" rel="noopener noreferrer">GitHub</a> &mdash; <a href="https://github.com/sponsors/richardkentgates" target="_blank" rel="noopener noreferrer">Sponsor</a></p>
+<p>Metamanager Plugin &mdash; Open Source under <a href="https://www.gnu.org/licenses/gpl-3.0" target="_blank" rel="noopener noreferrer">GPL 3.0 or later</a> &mdash; <a href="https://github.com/richardkentgates/metamanager-plugin" target="_blank" rel="noopener noreferrer">GitHub</a> &mdash; <a href="https://metamanager.richardkentgates.com" target="_blank" rel="noopener noreferrer">System Overview</a> &mdash; <a href="https://github.com/sponsors/richardkentgates" target="_blank" rel="noopener noreferrer">Sponsor</a></p>
 <p class="tagline">Built by <a href="https://github.com/richardkentgates" target="_blank" rel="noopener noreferrer">Richard Kent Gates</a></p>
 
 <script>
 (function () {
     'use strict';
-
-    /* Active nav link via IntersectionObserver */
     setTimeout(function () {
         var sections = document.querySelectorAll('article section[id]');
         var navLinks = document.querySelectorAll('.site-nav a[href^="#"]');
         if (!sections.length || !navLinks.length) return;
-
         var observer = new IntersectionObserver(function (entries) {
             entries.forEach(function (entry) {
                 if (entry.isIntersecting) {
                     navLinks.forEach(function (a) { a.classList.remove('active'); });
                     var id = entry.target.getAttribute('id');
                     var link = document.querySelector('.site-nav a[href="#' + id + '"]');
-                    if (link) {
-                        link.classList.add('active');
-                    }
+                    if (link) link.classList.add('active');
                 }
             });
         }, { rootMargin: '-20% 0px -70% 0px' });
-
         sections.forEach(function (s) { observer.observe(s); });
     }, 600);
-
-    /* Mobile: close nav when a link is clicked */
     document.addEventListener('click', function (e) {
         var toggle = document.getElementById('nav-toggle');
         if (!toggle) return;
-
         var li = e.target.closest('.has-dropdown > a');
         if (li && window.innerWidth <= 680) {
             e.preventDefault();
             var parent = li.closest('.has-dropdown');
-            if (parent) {
-                parent.classList.toggle('open');
-            }
+            if (parent) parent.classList.toggle('open');
             return;
         }
-
-        if (e.target.closest('.site-nav a[href^="#"]')) {
-            toggle.checked = false;
-        }
+        if (e.target.closest('.site-nav a[href^="#"]')) toggle.checked = false;
     });
-
 }());
 </script>
