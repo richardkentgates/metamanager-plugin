@@ -1,81 +1,115 @@
+<!-- Hero -->
+<div style="margin-bottom:2rem;">
+    <p style="font-size:1.15rem;color:#666;margin-bottom:1.5rem;">WordPress plugin for Schema.org structured data, SEO, sitemaps, social cards, custom post types, and media management. Part of the <a href="https://metamanager.richardkentgates.com">Metamanager system</a>.</p>
+    
+    <div style="display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;">
+        <a href="https://metamanager.richardkentgates.com" style="padding:12px 24px;background:#2d8cf0;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← System Overview</a>
+        <a href="#cli" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;">WP-CLI</a>
+        <a href="#settings" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;">Settings</a>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;">
+        <div>
+            <h3>Schema.org</h3>
+            <ul>
+                <li>20+ JSON-LD types</li>
+                <li>40+ LocalBusiness subtypes</li>
+                <li>Custom post types (CPTs)</li>
+                <li>SiteOrigin Page Builder</li>
+                <li>Image licensing metadata</li>
+            </ul>
+        </div>
+        <div>
+            <h3>SEO &amp; Social</h3>
+            <ul>
+                <li>Titles &amp; descriptions</li>
+                <li>Open Graph &amp; Twitter</li>
+                <li>XML &amp; HTML sitemaps</li>
+                <li>Robots.txt management</li>
+                <li>Broken link checker</li>
+            </ul>
+        </div>
+        <div>
+            <h3>Media</h3>
+            <ul>
+                <li>Metadata fields (18 fields)</li>
+                <li>Geolocation automations</li>
+                <li>Creator type (Person/Org)</li>
+                <li>Bulk actions (4)</li>
+                <li>Write-back verification</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Schema.org -->
 <section id="schema">
     <h2>Schema.org Structured Data</h2>
-    <p>Emits a <code>@graph</code> on every page with the correct nodes for your content type. All output validated against Google's structured data requirements.</p>
+    <p>Emits a <code>@graph</code> on every page with the correct nodes for your content type.</p>
 
     <h3>Schema Types</h3>
     <table>
         <thead><tr><th>Type</th><th>Used For</th><th>Key Properties</th></tr></thead>
         <tbody>
             <tr><td>WebSite</td><td>Site-wide</td><td>name, url, searchAction</td></tr>
-            <tr><td>WebPage</td><td>Every page</td><td>name, description, datePublished, dateModified</td></tr>
-            <tr><td>BreadcrumbList</td><td>Navigation</td><td>itemListElement (position, name, item)</td></tr>
-            <tr><td>Article / BlogPosting</td><td>Posts</td><td>headline, author, datePublished, image</td></tr>
-            <tr><td>Person</td><td>Authors</td><td>name, url, sameAs</td></tr>
-            <tr><td>LocalBusiness</td><td>Business profile</td><td>address, geo, openingHours, telephone</td></tr>
-            <tr><td>ImageObject</td><td>Images</td><td>contentUrl, width, height, license, acquireLicensePage</td></tr>
+            <tr><td>WebPage</td><td>Every page</td><td>name, description, datePublished</td></tr>
+            <tr><td>BreadcrumbList</td><td>Navigation</td><td>itemListElement</td></tr>
+            <tr><td>Article / BlogPosting</td><td>Posts</td><td>headline, author, datePublished</td></tr>
+            <tr><td>LocalBusiness</td><td>Business profile</td><td>address, geo, openingHours</td></tr>
+            <tr><td>ImageObject</td><td>Images</td><td>contentUrl, license, acquireLicensePage</td></tr>
             <tr><td>VideoObject</td><td>Videos</td><td>embedUrl, duration, uploadDate</td></tr>
             <tr><td>Product</td><td>Products</td><td>offers, brand, review</td></tr>
-            <tr><td>Event</td><td>mm_event CPT</td><td>startDate, endDate, location, offers</td></tr>
+            <tr><td>Event</td><td>mm_event CPT</td><td>startDate, endDate, location</td></tr>
             <tr><td>Service</td><td>mm_service CPT</td><td>provider, areaServed, offers</td></tr>
             <tr><td>HowTo</td><td>mm_how_to CPT</td><td>step, tool, supply, totalTime</td></tr>
-            <tr><td>FAQPage</td><td>mm_faq_page CPT</td><td>mainEntity (Question/Answer)</td></tr>
-            <tr><td>ReserveAction</td><td>Bookings</td><td>object (Service), target (EntryPoint)</td></tr>
+            <tr><td>FAQPage</td><td>mm_faq_page CPT</td><td>mainEntity (Q&amp;A)</td></tr>
+            <tr><td>ReserveAction</td><td>Bookings</td><td>object (Service), target</td></tr>
         </tbody>
     </table>
-
-    <h3>LocalBusiness Subtypes</h3>
-    <p>40+ subtypes: Restaurant, Hotel, Store, MedicalBusiness, AutomotiveBusiness, HomeAndConstructionBusiness, and more.</p>
 
     <h3>Custom Post Types (SiteOrigin Page Builder)</h3>
     <table>
         <thead><tr><th>Post Type</th><th>Schema</th><th>Fields</th></tr></thead>
         <tbody>
-            <tr><td>mm_event</td><td>Event</td><td>Start/end, location, organizer, price, status</td></tr>
+            <tr><td>mm_event</td><td>Event</td><td>Start/end, location, organizer, price</td></tr>
             <tr><td>mm_service</td><td>Service</td><td>Type, area served, price, booking URL</td></tr>
-            <tr><td>mm_how_to</td><td>HowTo</td><td>Total time, cost, supplies, tools, steps</td></tr>
+            <tr><td>mm_how_to</td><td>HowTo</td><td>Total time, cost, supplies, steps</td></tr>
             <tr><td>mm_faq_page</td><td>FAQPage</td><td>Up to 20 Q&amp;A pairs</td></tr>
         </tbody>
     </table>
-    <p>All CPTs integrated with SiteOrigin Page Builder via <code>siteorigin_panels_post_types</code> filter + settings sync.</p>
 </section>
 
+<!-- SEO -->
 <section id="seo">
     <h2>SEO &amp; Social</h2>
 
     <h3>Titles &amp; Descriptions</h3>
-    <p>Per-post/page/term/user with template tokens: <code>%%sitetitle%%</code>, <code>%%post_title%%</code>, <code>%%sep%%</code>, <code>%%author_name%%</code>, <code>%%search_query%%</code>, <code>%%current_year%%</code>, <code>%%category%%</code>, <code>%%term_title%%</code>.</p>
+    <p>Template tokens: <code>%%sitetitle%%</code>, <code>%%post_title%%</code>, <code>%%sep%%</code>, <code>%%author_name%%</code>, <code>%%search_query%%</code>, <code>%%current_year%%</code>.</p>
 
     <h3>Open Graph &amp; Twitter/X</h3>
-    <p>og:type, og:title, og:description, og:image (dimensions/type/alt), og:video, og:audio, article timestamps. Twitter cards with twitter:card, twitter:creator.</p>
+    <p>og:type, og:title, og:description, og:image, og:video, og:audio. Twitter cards with twitter:card, twitter:creator.</p>
 
     <h3>XML Sitemaps</h3>
     <ul>
         <li><code>/sitemap.xml</code> — index</li>
         <li><code>/sitemap-post-{type}.xml</code> — per post type</li>
         <li><code>/sitemap-tax-{taxonomy}.xml</code> — per taxonomy</li>
-        <li><code>/sitemap-media.xml</code> — media attachments</li>
-        <li><code>/sitemap-video.xml</code> — video attachments</li>
+        <li><code>/sitemap-media.xml</code> — media</li>
+        <li><code>/sitemap-video.xml</code> — video</li>
     </ul>
 
-    <h3>HTML Sitemap</h3>
-    <p><code>[mm_sitemap]</code> shortcode: post_types, taxonomies, depth, exclude, columns, show_date, order_by.</p>
-
-    <h3>Robots.txt</h3>
-    <p>Dynamic robots.txt with Disallow/Allow, crawl-delay, custom directives. Auto-appends Sitemap directive.</p>
-
-    <h3>Broken Link Checker</h3>
-    <p>Async via WP-Cron. Dashboard with HTTP codes, re-check, ignore, email alerts.</p>
-
-    <h3>Business Profile</h3>
-    <p>Name, type (40+ subtypes), address, phone, email, hours, geo, social profiles. Powers LocalBusiness JSON-LD. Exports vCard, JSON, CSV, iCal.</p>
-
-    <h3>Head &amp; RSS Cleanup</h3>
-    <p>Remove: generator, oEmbed, shortlink, WLW manifest, RSD, X-Pingback, X-Powered-By, DNS prefetch. RSS: generator, comments, excerpt-only.</p>
-
-    <h3>AI Discovery</h3>
-    <p><code>/llms.txt</code>, <code>/llms-full.txt</code>, <code>/.well-known/api-catalog</code>.</p>
+    <h3>Other SEO Features</h3>
+    <ul>
+        <li><strong>HTML Sitemap</strong> — <code>[mm_sitemap]</code> shortcode</li>
+        <li><strong>Robots.txt</strong> — dynamic, configurable</li>
+        <li><strong>Broken Link Checker</strong> — async via WP-Cron</li>
+        <li><strong>Business Profile</strong> — LocalBusiness JSON-LD, vCard/JSON/CSV/iCal export</li>
+        <li><strong>Head Cleanup</strong> — remove generator, oEmbed, shortlink, etc.</li>
+        <li><strong>AI Discovery</strong> — /llms.txt, /llms-full.txt</li>
+    </ul>
 </section>
 
+<!-- Media -->
 <section id="media">
     <h2>Media Management</h2>
 
@@ -94,10 +128,10 @@
     </table>
 
     <h3>Geolocation Automations</h3>
-    <p>Reverse-geocode GPS coordinates to address fields via Google Geocoding API. Bulk action: select images → Geocode.</p>
+    <p>Reverse-geocode GPS to City/State/Country via Google Geocoding API.</p>
 
     <h3>Image Licensing</h3>
-    <p>Five attribution fields (creator, creditText, copyrightNotice, license, acquireLicensePage) — all-or-nothing group for Google Image Metadata validation. Bulk action: Set Image Licensing.</p>
+    <p>Five attribution fields (creator, creditText, copyrightNotice, license, acquireLicensePage) — all-or-nothing for Google Image Metadata.</p>
 
     <h3>Media Library</h3>
     <ul>
@@ -106,6 +140,7 @@
     </ul>
 </section>
 
+<!-- CLI -->
 <section id="cli">
     <h2>WP-CLI</h2>
     <pre><code># Compression
@@ -125,13 +160,11 @@ wp metamanager stats
 # SEO &amp; schema
 wp metamanager metadata export [--format=pretty]
 wp metamanager metadata import settings.json
-wp metamanager metadata reset
 wp metamanager metadata check-links --all
-wp metamanager metadata ping
-wp metamanager metadata flush-rewrites
 wp metamanager metadata schema-test https://example.com/page</code></pre>
 </section>
 
+<!-- Settings -->
 <section id="settings">
     <h2>Settings</h2>
     <table>
@@ -153,22 +186,20 @@ wp metamanager metadata schema-test https://example.com/page</code></pre>
     <table>
         <thead><tr><th>Method</th><th>Endpoint</th><th>Description</th></tr></thead>
         <tbody>
-            <tr><td>GET</td><td>/metamanager/v1/status</td><td>Daemon health and tool detection</td></tr>
+            <tr><td>GET</td><td>/metamanager/v1/status</td><td>Daemon health and tools</td></tr>
             <tr><td>GET</td><td>/metamanager/v1/jobs</td><td>Job history (paginated)</td></tr>
             <tr><td>GET</td><td>/metamanager/v1/jobs/{id}</td><td>Single job details</td></tr>
             <tr><td>POST</td><td>/metamanager/v1/compression-status</td><td>Bulk compression status</td></tr>
         </tbody>
     </table>
-
-    <h3>Multisite</h3>
-    <p>Network activation creates DB tables and schedules cron on every site.</p>
 </section>
 
+<!-- Links -->
 <section id="links">
     <h2>Links</h2>
-    <div class="hero-actions">
-        <a href="https://metamanager.richardkentgates.com" class="btn btn-primary">← System Overview</a>
-        <a href="https://github.com/richardkentgates/metamanager-plugin" class="btn btn-outline" target="_blank" rel="noopener">Plugin GitHub ↗</a>
-        <a href="https://github.com/richardkentgates/metamanager" class="btn btn-outline" target="_blank" rel="noopener">Daemons GitHub ↗</a>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+        <a href="https://metamanager.richardkentgates.com" style="padding:12px 24px;background:#2d8cf0;color:#fff;border-radius:8px;text-decoration:none;font-weight:600;">← System Overview</a>
+        <a href="https://github.com/richardkentgates/metamanager-plugin" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;" target="_blank" rel="noopener">Plugin GitHub ↗</a>
+        <a href="https://github.com/richardkentgates/metamanager" style="padding:12px 24px;border:2px solid #2d8cf0;color:#2d8cf0;border-radius:8px;text-decoration:none;font-weight:600;" target="_blank" rel="noopener">Daemons GitHub ↗</a>
     </div>
 </section>
