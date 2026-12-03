@@ -32,8 +32,8 @@ Metamanager is a WordPress plugin that provides:
 
 | Component | Purpose |
 |-----------|---------|
-| `metamanager-compress-daemon.sh` | inotifywait loop — lossless JPEG/PNG/WebP/video compression via jpegtran, optipng, cwebp, ffmpeg |
-| `metamanager-meta-daemon.sh` | inotifywait loop — EXIF/IPTC/XMP metadata read and write via ExifTool |
+| `metamanager-compress-daemon.sh` | DB polling (60s) — lossless JPEG/PNG/WebP/video compression via jpegtran, optipng, cwebp, ffmpeg |
+| `metamanager-meta-daemon.sh` | DB polling (60s) — EXIF/IPTC/XMP metadata read and write via ExifTool |
 | `metamanager-install.sh` | Server installer: OS dependencies, systemd service setup |
 | systemd units | Process supervision, auto-restart, hardening (`NoNewPrivileges`, `ProtectSystem=strict`) |
 
