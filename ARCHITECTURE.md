@@ -500,13 +500,14 @@ Both shell scripts follow the same pattern:
 echo $$ > "${PID_FILE}"
 trap 'rm -f "${PID_FILE}"' EXIT
 
-# 2. inotifywait loop
-inotifywait -m -e close_write "${JOB_DIR}" | while read ...; do
-    # rename to .processing (atomic ownership claim)
-    mv "${file}" "${file}.processing"
-    # do the work
-    # write result to completed/ or failed/
-    rm "${file}.processing"
+# 2. DB polling loop
+while true; do
+    job=$(wp eval ... claim next pending row ...)
+    if [ -n "$job" ]; then
+        # do the work
+        # finish row (status=completed/failed)
+    fi
+    sleep 60
 done
 ```
 

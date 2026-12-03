@@ -2,7 +2,7 @@
 /**
  * Integration tests for MM_JobQueue.
  *
- * Covers: job file creation, duplicate detection for compression jobs,
+ * Covers: job row creation, duplicate detection for compression jobs,
  * metadata job queuing order, and queue cleanup on attachment delete.
  *
  * Tests use a temporary job queue directory (isolated via MM_JOB_* constants
@@ -35,7 +35,7 @@ class Test_MM_JobQueue extends WP_UnitTestCase {
 	}
 
 	public function tear_down(): void {
-		// Remove all job files written during the test.
+		// Remove all job rows written during the test.
 		foreach ( [ "compression", "metadata", "completed", "failed" ] as $dir ) {
 			foreach ( [ 'compression', 'metadata', 'webp' ] as $type ) {
 			global $wpdb;
@@ -71,7 +71,7 @@ class Test_MM_JobQueue extends WP_UnitTestCase {
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Count job files in a queue directory.
+	 * * Count job rows in a queue table.
 	 *
 	 * @param  string $dir Queue directory path.
 	 * @return int
