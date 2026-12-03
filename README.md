@@ -846,7 +846,7 @@ The backbone of all metadata work in Metamanager. ExifTool reads and writes EXIF
 **License:** [GPL v2](https://github.com/inotify-tools/inotify-tools/blob/master/COPYING)
 **Repository:** <https://github.com/inotify-tools/inotify-tools>
 
-`inotifywait` is the event source that makes Metamanager's daemons instant-response rather than polling. When a job JSON file is written to the queue directory, `inotifywait` fires immediately — no sleep loops, no delay. The Linux kernel's inotify subsystem does the actual watching; inotify-tools provides the userspace interface.
+Daemons poll the database every 60 seconds for pending jobs. Atomic claim prevents double-processing.
 
 ---
 
