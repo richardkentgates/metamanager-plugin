@@ -71,13 +71,13 @@ The plugin's `MM_Daemon_Updater` reads the VERSION file for dashboard display on
 
 **This repo owns:**
 - WordPress plugin PHP code (SEO, schema, OG tags, sitemaps, cron tracking, dashboard widget)
-- Job queue contract: PHP writes JSON job files to `wp-content/metamanager-jobs/`
+- Job queue contract: PHP inserts job rows into `wp_mm_webp_queue`, `wp_mm_compress_queue`, `wp_mm_meta_queue` database tables
 - Status JSON (`metamanager-status.json`) for dashboard widget
 - `MM_Updater` — WordPress auto-update from apt server `metadata.json`
 - `MM_Daemon_Updater` — reads VERSION for display only (does NOT trigger updates)
 
 **Daemon repo (`metamanager`) owns:**
-- Shell daemons that process job files (compress, metadata embed)
+- Shell daemons that poll the database and process jobs (compress, metadata embed)
 - `.deb` package build and apt server deployment
 - systemd service units
 - VERSION file and `debian/changelog`

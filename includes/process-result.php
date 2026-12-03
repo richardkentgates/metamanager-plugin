@@ -4,7 +4,7 @@
  *
  * Usage: wp eval-file process-result.php -- <result_file_path>
  *
- * Reads a result JSON from completed/ or failed/, logs to DB, applies
+ * Reads a result from the database, logs to DB, applies
  * import/verify results, queues follow-up jobs. Called directly by the
  * daemon after each job — no cron dependency.
  */
