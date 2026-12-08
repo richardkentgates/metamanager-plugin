@@ -15,6 +15,10 @@ Lossless image compression and standards-compliant metadata embedding for WordPr
 - [Changelog](https://github.com/richardkentgates/metamanager-plugin/blob/main/CHANGELOG.md)
 - [Contributing](https://github.com/richardkentgates/metamanager-plugin/blob/main/CONTRIBUTING.md)
 
+## Companion plugins
+
+- **[MetaManager Local Business](https://github.com/richardkentgates/metamanager-local-business)** — local business directory add-on: industry CPTs for business listings (Schema.org LocalBusiness), listing details, vCard/JSON/CSV downloads, sitemap registration.
+
 ## What is Metamanager?
 
 Metamanager is a WordPress plugin that provides:

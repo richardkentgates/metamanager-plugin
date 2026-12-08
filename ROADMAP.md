@@ -1,6 +1,6 @@
 # Metamanager Roadmap
 
-Last updated 2026-11-16.
+Last updated 2026-12-08.
 
 ---
 
@@ -22,6 +22,7 @@ implemented). The plugin↔daemon contract is [`JOB_QUEUE_SPEC.md`](JOB_QUEUE_SP
 |------|----------|---------|
 | `metamanager-plugin` | dev/test/main | WordPress plugin: metadata sync, frontend output, admin UI, job queue |
 | `metamanager` | dev/test/main | Daemon scripts (meta embed, compression), apt deployment, systemd units |
+| `metamanager-local-business` | main | Add-on: local business directory (industry listing CPTs, `mmlb_*`) — manual install, consumes this plugin's public surfaces (`metamanager-local-business/AGENTS.md`) |
 
 ## Architecture
 
