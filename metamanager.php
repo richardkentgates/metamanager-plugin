@@ -3,7 +3,7 @@
  * Plugin Name:  Metamanager
  * Plugin URI:   https://github.com/richardkentgates/metamanager-plugin
  * Description:  Lossless image compression and standards-compliant metadata embedding (EXIF, IPTC, XMP) via OS-level daemons. Expands the WordPress Media Library with native metadata editing, bulk operations, and a real-time job dashboard.
- * Version:      2.3.448
+ * Version:      2.3.449
  * Requires at least: 6.2
  * Requires PHP: 8.0
  * Author:       Richard Kent Gates
@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 // Plugin constants
 // ---------------------------------------------------------------------------
 
-define( 'MM_VERSION',     '2.3.448' );
+define( 'MM_VERSION',     '2.3.449' );
 define( 'MM_PLUGIN_FILE', __FILE__ );
 define( 'MM_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'MM_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
@@ -246,6 +246,20 @@ function mm_activate_single_site(): void {
 			'post_status' => 'publish',
 		] );
 		if ( ! empty( $existing ) ) {
+			continue;
+		}
+		// Skip if any page already owns this slug or path — an existing
+		// page is never recreated (about-2 style duplicates).
+		$existing_slug = get_posts( [
+			'post_type'   => 'page',
+			'name'        => $cfg['slug'],
+			'post_status' => 'any',
+			'numberposts' => 1,
+		] );
+		if ( ! empty( $existing_slug ) ) {
+			continue;
+		}
+		if ( get_page_by_path( $cfg['slug'], OBJECT, 'page' ) ) {
 			continue;
 		}
 		$page_id = wp_insert_post( [
