@@ -459,9 +459,9 @@ class MM_Metadata {
 	}
 
 	// -----------------------------------------------------------------------
-	// Building the metadata payload for a job file
+	// Building the metadata payload for a job row
 	// -----------------------------------------------------------------------
-	// Building the metadata payload for a job file
+	// Building the metadata payload for a job row
 	// -----------------------------------------------------------------------
 
 	/**

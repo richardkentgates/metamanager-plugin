@@ -321,6 +321,58 @@ class Test_MM_Sitemap_Integration extends WP_UnitTestCase {
 		MM_Site_Settings::reset_instance();
 	}
 
+	public function test_legacy_list_post_types_normalize_in_active_types(): void {
+		update_option( MM_META_OPT_SETTINGS, [
+			'_seed'  => 1,
+			'sitemap' => [
+				'enabled'    => true,
+				'post_types' => [ 'post', 'mm_destination' ],
+			],
+		] );
+		MM_Site_Settings::reset_instance();
+		$this->sitemap = new MM_Mod_Sitemap_Web( MM_Site_Settings::get_instance() );
+
+		$method = new ReflectionMethod( $this->sitemap, 'get_active_post_types' );
+		$method->setAccessible( true );
+		$result = $method->invoke( $this->sitemap );
+
+		$this->assertContains( 'post', $result );
+		$this->assertContains( 'mm_destination', $result );
+		$this->assertNotContains( 0, $result );
+
+		delete_option( MM_META_OPT_SETTINGS );
+		MM_Site_Settings::reset_instance();
+	}
+
+	public function test_render_index_includes_legacy_stored_types(): void {
+		update_option( MM_META_OPT_SETTINGS, [
+			'_seed'  => 1,
+			'sitemap' => [
+				'enabled'    => true,
+				'post_types' => [ 'post', 'mm_destination' ],
+				'taxonomies' => [],
+			],
+		] );
+		MM_Site_Settings::reset_instance();
+		$this->sitemap = new MM_Mod_Sitemap_Web( MM_Site_Settings::get_instance() );
+
+		$this->factory->post->create( [ 'post_status' => 'publish' ] );
+		$this->factory->post->create( [
+			'post_type'   => 'mm_destination',
+			'post_status' => 'publish',
+		] );
+
+		$method = new ReflectionMethod( $this->sitemap, 'render_index' );
+		$method->setAccessible( true );
+		$xml = $method->invoke( $this->sitemap );
+
+		$this->assertStringContainsString( 'sitemap-post-post.xml', $xml );
+		$this->assertStringContainsString( 'sitemap-post-mm_destination.xml', $xml );
+
+		delete_option( MM_META_OPT_SETTINGS );
+		MM_Site_Settings::reset_instance();
+	}
+
 	// ------------------------------------------------------------------
 	// render_post_sitemap()
 	// ------------------------------------------------------------------

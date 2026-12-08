@@ -146,7 +146,7 @@ class MM_Admin {
 					'<h2>' . esc_html__( 'Pending Jobs', 'metamanager' ) . '</h2>' .
 					'<p>' . esc_html__( 'Jobs enter the queue when you upload a media file, save metadata fields on an attachment edit screen, run Scan Existing Library from this dashboard, or trigger a bulk or batch action from the Media Library.', 'metamanager' ) . '</p>' .
 					'<p>' . esc_html__( 'Jobs are stored in three database tables (wp_mm_webp_queue, wp_mm_compress_queue, wp_mm_meta_queue). The daemons poll the database and process jobs.', 'metamanager' ) . '</p>' .
-					'<p>' . esc_html__( 'The OS daemons watch these directories with inotifywait and process jobs immediately — no polling delay. Jobs disappear from this view as soon as a daemon processes them.', 'metamanager' ) . '</p>',
+					'<p>' . esc_html__( 'The OS daemons poll the database every 60 seconds and process jobs. Jobs disappear from this view as soon as a daemon processes them.', 'metamanager' ) . '</p>',
 			] );
 
 			$screen->add_help_tab( [
@@ -154,8 +154,8 @@ class MM_Admin {
 				'title'   => __( 'Job Results', 'metamanager' ),
 				'content' =>
 					'<h2>' . esc_html__( 'Job Results', 'metamanager' ) . '</h2>' .
-					'<p>' . esc_html__( 'After a daemon finishes a job it writes a result JSON to the completed/ or failed/ directory. WP-Cron reads these files every 60 seconds and records them in the database.', 'metamanager' ) . '</p>' .
-					'<p>' . esc_html__( 'Completed jobs show the file size, dimensions (where applicable), timestamps, and the trigger that created the job (e.g. upload, edit, scan, batch apply, CLI). Failed jobs show a Re-queue button — click it to re-submit the original job file without any manual steps.', 'metamanager' ) . '</p>' .
+					'<p>' . esc_html__( 'After a daemon finishes a job it updates the database row status. The dashboard reads job history from the database.', 'metamanager' ) . '</p>' .
+					'<p>' . esc_html__( 'Completed jobs show the file size, dimensions (where applicable), timestamps, and the trigger that created the job (e.g. upload, edit, scan, batch apply, CLI). Failed jobs show a Re-queue button — click it to re-submit the original job without any manual steps.', 'metamanager' ) . '</p>' .
 					'<p>' . esc_html__( 'Use the search box to filter by file name, job type, or status. To remove all records, run: wp metamanager queue clear --yes (does not affect any media files).', 'metamanager' ) . '</p>',
 			] );
 

@@ -29,24 +29,24 @@ class MM_Job_Queue {
 	}
 
 	// -----------------------------------------------------------------------
-	// Writing a single job file
+	// Inserting a single job row
 	// -----------------------------------------------------------------------
 
 	/**
 	 * Write one job JSON file for a single file.
 	 *
 	 * Deduplication behaviour:
-	 *   Compression — if an unclaimed .json job already exists for this
+	 *   Compression — if an unclaimed job row already exists for this
 	 *   attachment+size, the new write is suppressed entirely. Running lossless
 	 *   compression twice on the same file is wasteful and produces an identical
 	 *   result. A user-facing admin notice is queued via transient.
 	 *
-	 *   Metadata — if an unclaimed .json job already exists for this
+	 *   Metadata — if an unclaimed job row already exists for this
 	 *   attachment+size, the new job is written normally (they will run in
 	 *   sequence). A user-facing admin notice is queued so the user knows their
 	 *   update is behind an existing job and will follow it.
 	 *
-	 *   Only plain .json files are inspected — .processing files are already
+	 *   Only pending rows are inspected — processing rows are already
 	 *   owned by a running daemon subshell and are never touched here.
 	 *
 	 * Shell cross-reference: The daemon scripts (metamanager-meta-daemon.sh,
@@ -243,7 +243,7 @@ class MM_Job_Queue {
 	}
 
 	/**
-	 * delete_attachment hook: remove queued job files and compression meta.
+	 * delete_attachment hook: remove queued job rows and compression meta.
 	 *
 	 * @param int $attachment_id Attachment ID.
 	 */
