@@ -7,6 +7,18 @@
 
 class Test_MM_Activation extends WP_UnitTestCase {
 
+	public function set_up(): void {
+		parent::set_up();
+		// DDL inside activation commits the test transaction, so rows from
+		// earlier tests leak; clear the auto-page slugs before each test.
+		$slugs = [ 'about', 'contact', 'calendar', 'about-2', 'contact-2', 'calendar-2', 'our-story' ];
+		foreach ( $slugs as $slug ) {
+			foreach ( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'name' => $slug, 'numberposts' => -1 ] ) as $p ) {
+				wp_delete_post( (int) $p->ID, true );
+			}
+		}
+	}
+
 	// ------------------------------------------------------------------
 	// mm_activate_single_site()
 	// ------------------------------------------------------------------
@@ -74,6 +86,97 @@ class Test_MM_Activation extends WP_UnitTestCase {
 		// Cleanup.
 		delete_option( MM_META_OPT_SETTINGS );
 		delete_option( 'gcm_seo_settings' );
+	}
+
+	// ------------------------------------------------------------------
+	// Auto-page creation — never duplicate an existing page
+	// ------------------------------------------------------------------
+
+	public function test_activate_does_not_duplicate_pages_with_existing_slugs(): void {
+		$about_id = (int) $this->factory->post->create( [
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'About Us',
+			'post_name'   => 'about',
+		] );
+
+		mm_activate_single_site();
+
+		$pages = get_posts( [
+			'post_type'   => 'page',
+			'post_status' => 'any',
+			'numberposts' => -1,
+		] );
+		$about_slugs = [];
+		foreach ( $pages as $page ) {
+			if ( 0 === strpos( $page->post_name, 'about' ) ) {
+				$about_slugs[] = $page->post_name;
+			}
+		}
+		$this->assertSame( [ 'about' ], $about_slugs, 'Activation must not create about-2 or any second about page.' );
+		$this->assertEmpty(
+			get_post_meta( $about_id, '_wp_page_template', true ),
+			'The pre-existing page must be left untouched.'
+		);
+	}
+
+	public function test_activate_does_not_duplicate_templateless_sibling_pages(): void {
+		foreach ( [
+			[ 'Contact', 'contact' ],
+			[ 'Calendar', 'calendar' ],
+		] as $cfg ) {
+			$this->factory->post->create( [
+				'post_type'   => 'page',
+				'post_status' => 'publish',
+				'post_title'  => $cfg[0],
+				'post_name'   => $cfg[1],
+			] );
+		}
+
+		mm_activate_single_site();
+
+		$count_contact = count( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'name' => 'contact', 'numberposts' => -1 ] ) );
+		$count_calendar = count( get_posts( [ 'post_type' => 'page', 'post_status' => 'any', 'name' => 'calendar', 'numberposts' => -1 ] ) );
+		$this->assertSame( 1, $count_contact, 'Contact must not be duplicated.' );
+		$this->assertSame( 1, $count_calendar, 'Calendar must not be duplicated.' );
+	}
+
+	public function test_activate_skips_auto_pages_when_template_page_exists(): void {
+		$about_id = (int) $this->factory->post->create( [
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'Our Story',
+			'post_name'   => 'our-story',
+		] );
+		update_post_meta( $about_id, '_wp_page_template', 'mm-about' );
+
+		mm_activate_single_site();
+
+		$count = count( get_posts( [
+			'post_type'   => 'page',
+			'post_status' => 'any',
+			'title'       => 'About Us',
+		] ) );
+		$this->assertSame( 0, $count, 'No About Us page may be created when an mm-about template page exists.' );
+	}
+
+	public function test_activate_creates_auto_pages_when_absent(): void {
+		mm_activate_single_site();
+
+		foreach ( [
+			[ 'about', 'mm-about' ],
+			[ 'contact', 'mm-contact' ],
+			[ 'calendar', 'mm-calendar' ],
+		] as $cfg ) {
+			$pages = get_posts( [
+				'post_type'   => 'page',
+				'post_status' => 'any',
+				'name'        => $cfg[0],
+				'numberposts' => 1,
+			] );
+			$this->assertNotEmpty( $pages, "{$cfg[0]} page should be created when absent." );
+			$this->assertSame( $cfg[1], get_post_meta( $pages[0]->ID, '_wp_page_template', true ) );
+		}
 	}
 
 	// ------------------------------------------------------------------

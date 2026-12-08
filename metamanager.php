@@ -248,6 +248,20 @@ function mm_activate_single_site(): void {
 		if ( ! empty( $existing ) ) {
 			continue;
 		}
+		// Skip if any page already owns this slug or path — an existing
+		// page is never recreated (about-2 style duplicates).
+		$existing_slug = get_posts( [
+			'post_type'   => 'page',
+			'name'        => $cfg['slug'],
+			'post_status' => 'any',
+			'numberposts' => 1,
+		] );
+		if ( ! empty( $existing_slug ) ) {
+			continue;
+		}
+		if ( get_page_by_path( $cfg['slug'], OBJECT, 'page' ) ) {
+			continue;
+		}
 		$page_id = wp_insert_post( [
 			'post_type'    => 'page',
 			'post_title'   => $cfg['title'],
