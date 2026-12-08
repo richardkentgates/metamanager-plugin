@@ -133,6 +133,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+## [2.3.446] - 2026-12-08
+
+### Fixed
+- Legacy settings shapes survive the defaults merge: `sitemap.post_types` saved as a flat list of slugs and `sitemap.html_sitemap` saved as a boolean are normalized on load (`MM_Site_Settings::normalize_legacy_settings()`), so stored post-type selections are no longer lost under integer keys
+- `[mm_sitemap]` honors the stored `sitemap.html_sitemap.post_types` selection (the Sitemaps admin checkboxes were saved but ignored); the historical `['page','post']` default is treated as unconfigured and keeps the full page/post/CPT set
+- Sitemaps admin: the HTML Sitemap post-type checkboxes tick per the same effective list the renderer uses
+
 ## [2.3.445] - 2026-12-03
 
 ### Changed
