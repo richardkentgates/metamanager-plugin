@@ -2330,7 +2330,8 @@ class MM_Admin {
 			foreach ( ( $pending_rows['jobs'] ?? [] ) as $prow ) {
 				$aid = (int) ( $prow->attachment_id ?? 0 );
 				if ( $aid ) {
-					$pending_subtypes[ $aid ][] = $prow->job_subtype ?: $qtype;
+					$subtype = property_exists( $prow, 'job_subtype' ) ? $prow->job_subtype : '';
+					$pending_subtypes[ $aid ][] = $subtype ?: $qtype;
 				}
 			}
 		}
