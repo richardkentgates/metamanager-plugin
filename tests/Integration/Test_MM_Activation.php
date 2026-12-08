@@ -179,6 +179,22 @@ class Test_MM_Activation extends WP_UnitTestCase {
 		}
 	}
 
+	public function test_activate_recreates_pages_when_removed(): void {
+		$about_id = (int) $this->factory->post->create( [
+			'post_type'   => 'page',
+			'post_status' => 'publish',
+			'post_title'  => 'About Us',
+			'post_name'   => 'about',
+		] );
+		wp_trash_post( $about_id );
+
+		mm_activate_single_site();
+
+		$pages = get_posts( [ 'post_type' => 'page', 'post_status' => 'publish', 'name' => 'about', 'numberposts' => 1 ] );
+		$this->assertCount( 1, $pages, 'A trashed (removed) page frees the slot; activation regenerates it.' );
+		$this->assertSame( 'mm-about', get_post_meta( $pages[0]->ID, '_wp_page_template', true ) );
+	}
+
 	// ------------------------------------------------------------------
 	// mm_deactivate()
 	// ------------------------------------------------------------------
