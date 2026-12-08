@@ -140,6 +140,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - `[mm_sitemap]` honors the stored `sitemap.html_sitemap.post_types` selection (the Sitemaps admin checkboxes were saved but ignored); the historical `['page','post']` default is treated as unconfigured and keeps the full page/post/CPT set
 - Sitemaps admin: the HTML Sitemap post-type checkboxes tick per the same effective list the renderer uses
 
+### Changed
+- Auto-incremented version from 2.3.445 to 2.3.446
 ## [2.3.445] - 2026-12-03
 
 ### Changed
