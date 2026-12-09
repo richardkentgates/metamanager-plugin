@@ -82,6 +82,12 @@ class MM_Abilities {
 	}
 
 	public function register_abilities(): void {
+		// The category must exist before any ability claims it — an ability
+		// whose category is unregistered is silently rejected. The two init
+		// actions fire in registry-initialisation order, so ordering cannot
+		// be relied on: ensure the category here as well.
+		$this->register_categories();
+
 		$this->register_get_post_meta();
 		$this->register_update_post_meta();
 		$this->register_get_schema();
