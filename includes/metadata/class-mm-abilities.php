@@ -970,18 +970,18 @@ class MM_Abilities {
 	private function register_manage_jobs(): void {
 		wp_register_ability( 'metamanager/manage-jobs', [
 			'label'       => 'Manage Processing Jobs',
-			'description' => 'Requeue failed jobs, trigger library scan, queue compression or metadata embed for attachments.',
+			'description' => 'Requeue failed jobs, trigger library scan, queue compression or metadata embed, or generate WebP copies for JPEG/PNG attachments (the WebP is registered as a child attachment; page content is never rewritten).',
 			'category'    => 'site',
 			'input_schema'  => [
 				'type'       => 'object',
 				'properties' => [
 					'action'      => [
 						'type'        => 'string',
-						'enum'        => [ 'requeue', 'scan', 'compress', 'embed', 'set-licensing' ],
+						'enum'        => [ 'requeue', 'scan', 'compress', 'embed', 'set-licensing', 'generate-webp' ],
 						'description' => 'Action to perform.',
 					],
 					'job_id'      => [ 'type' => 'integer', 'description' => 'For requeue: the job ID.' ],
-					'attachment_ids' => [ 'type' => 'array', 'items' => [ 'type' => 'integer' ], 'description' => 'For compress/embed/set-licensing: attachment IDs.' ],
+					'attachment_ids' => [ 'type' => 'array', 'items' => [ 'type' => 'integer' ], 'description' => 'For compress/embed/set-licensing/generate-webp: attachment IDs.' ],
 					'license'     => [ 'type' => 'string', 'description' => 'For set-licensing: license URL.' ],
 					'credit'      => [ 'type' => 'string', 'description' => 'For set-licensing: credit text.' ],
 					'acquire'     => [ 'type' => 'string', 'description' => 'For set-licensing: acquire license URL.' ],
@@ -1071,8 +1071,19 @@ class MM_Abilities {
 				}
 				return [ 'success' => true, 'message' => "Attribution applied to {$result['count']} images. Metadata sync jobs queued.", 'count' => $result['count'] ];
 
+			case 'generate-webp':
+				$ids = array_filter( array_map( 'absint', (array) ( $input['attachment_ids'] ?? [] ) ) );
+				if ( empty( $ids ) ) {
+					return new WP_Error( 'missing_ids', 'attachment_ids is required for generate-webp.' );
+				}
+				$result = MM_Media_Service::generate_webp( $ids, 'ability_webp' );
+				if ( ! empty( $result['errors'] ) ) {
+					return new WP_Error( 'webp_error', implode( ' ', $result['errors'] ) );
+				}
+				return [ 'success' => true, 'message' => "WebP generation queued for {$result['count']} attachment(s) ({$result['skipped']} skipped).", 'count' => $result['count'] ];
+
 			default:
-				return new WP_Error( 'invalid_action', 'Valid actions: requeue, scan, compress, embed, set-licensing' );
+				return new WP_Error( 'invalid_action', 'Valid actions: requeue, scan, compress, embed, set-licensing, generate-webp' );
 		}
 	}
 

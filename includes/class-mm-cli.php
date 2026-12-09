@@ -7,7 +7,7 @@
  *   wp metamanager compress <id|all>  — queue lossless compression (images + video remux)
  *   wp metamanager embed   <id|all>   — queue metadata embedding: write WP fields back into files
  *   wp metamanager import  <id|all>   — import embedded metadata into WP fields (all supported types)
- *   wp metamanager queue   status     — show live queue statistics
+ *   wp metamanager queue   status     — show live queue statistics (all three queues)
  *   wp metamanager scan               — batch-import + queue daemon jobs for un-synced library
  *   wp metamanager stats              — show compression savings statistics
  *
@@ -93,105 +93,27 @@ class MM_CLI extends \WP_CLI_Command {
 	}
 
 	// -----------------------------------------------------------------------
-	// generate-webp
+	// generate-webp — retired
 	// -----------------------------------------------------------------------
 
 	/**
-	 * Queue WebP generation for JPEG/PNG attachments that lack a WebP copy.
-	 *
-	 * The compress daemon generates a .webp alongside each JPEG/PNG it processes.
-	 * This command scans the media library and re-queues images that don't have
-	 * a WebP copy yet. Already-compressed images are re-queued — the daemon
-	 * handles them fine (lossless step is a no-op if already optimal) and
-	 * generates the WebP alongside.
+	 * WebP generation runs only from the Media Processing page
+	 * (wp-admin → Metamanager → Media Processing → Generate WebP).
 	 *
 	 * ## OPTIONS
 	 *
 	 * [<id>]
-	 * : Attachment ID. Omit (or pass "all") to scan everything.
-	 *
-	 * [--force]
-	 * : Re-queue even if a WebP copy already exists.
-	 *
-	 * [--dry-run]
-	 * : Show what would be queued without writing jobs.
+	 * : Ignored.
 	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp metamanager generate-webp
-	 *     wp metamanager generate-webp all
-	 *     wp metamanager generate-webp all --dry-run
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
 	 */
 	public function generate_webp( array $args, array $assoc_args ): void {
-		$force   = isset( $assoc_args['force'] );
-		$dry_run = isset( $assoc_args['dry-run'] );
-		$target  = $args[0] ?? 'all';
-
-		if ( 'all' === strtolower( $target ) ) {
-			$ids = get_posts( [
-				'post_type'      => 'attachment',
-				'post_mime_type' => [ 'image/jpeg', 'image/png' ],
-				'post_status'    => 'inherit',
-				'numberposts'    => -1,
-				'fields'         => 'ids',
-			] );
-		} else {
-			$ids = [ (int) $target ];
-			$mime = (string) get_post_mime_type( $ids[0] );
-			if ( ! in_array( $mime, [ 'image/jpeg', 'image/png' ], true ) ) {
-				\WP_CLI::error( 'Only JPEG and PNG attachments need WebP generation.' );
-			}
-		}
-
-		if ( empty( $ids ) ) {
-			\WP_CLI::success( 'No JPEG/PNG files found.' );
-			return;
-		}
-
-		$count   = 0;
-		$skipped = 0;
-		$progress = \WP_CLI\Utils\make_progress_bar( 'Queuing WebP generation', count( $ids ) );
-
-		foreach ( $ids as $id ) {
-			$id   = (int) $id;
-			$file = get_attached_file( $id );
-
-			if ( ! $file || ! file_exists( $file ) ) {
-				++$skipped;
-				$progress->tick();
-				continue;
-			}
-
-			// Check if WebP already exists alongside the original.
-			$webp_file = preg_replace( '/\.(jpe?g|png)$/i', '.webp', $file );
-			if ( ! $force && file_exists( $webp_file ) ) {
-				++$skipped;
-				$progress->tick();
-				continue;
-			}
-
-			if ( $dry_run ) {
-				\WP_CLI::line( "  Would queue: {$file}" );
-				++$count;
-				$progress->tick();
-				continue;
-			}
-
-			// Queue a WebP generation job — daemon generates WebP alongside original.
-			MM_Job_Queue::write_job( 'webp', $id, $file, 'full', [ 'trigger' => 'cli' ] );
-			++$count;
-			$progress->tick();
-		}
-
-		$progress->finish();
-		if ( $dry_run ) {
-			\WP_CLI::success( "Dry run: {$count} file(s) would be queued. Skipped: {$skipped}." );
-		} else {
-			\WP_CLI::success( "Queued WebP generation for {$count} file(s). Skipped: {$skipped}." );
-		}
+		\WP_CLI::error( 'WebP generation is available only from the Media Processing page (wp-admin → Metamanager → Media Processing). Select the images and use Generate WebP.' );
 	}
 
 	// -----------------------------------------------------------------------
@@ -286,13 +208,15 @@ class MM_CLI extends \WP_CLI_Command {
 		switch ( $sub ) {
 			case 'status':
 				$pending = MM_Job_Queue::get_pending_jobs();
+				$webp    = count( $pending['webp'] );
 				$comp    = count( $pending['compression'] );
 				$meta    = count( $pending['metadata'] );
-				$total   = $comp + $meta;
+				$total   = $webp + $comp + $meta;
 
 				\WP_CLI\Utils\format_items(
 					'table',
 					[
+						[ 'Type' => 'WebP',        'Pending' => $webp ],
 						[ 'Type' => 'Compression', 'Pending' => $comp ],
 						[ 'Type' => 'Metadata',    'Pending' => $meta ],
 						[ 'Type' => 'Total',       'Pending' => $total ],
@@ -302,8 +226,10 @@ class MM_CLI extends \WP_CLI_Command {
 
 				$compress_running = MM_Status::compress_daemon_running();
 				$meta_running     = MM_Status::meta_daemon_running();
+				$webp_running     = MM_Status::webp_daemon_running();
 				\WP_CLI::line( 'Compress daemon: ' . ( $compress_running ? "\033[0;32mrunning\033[0m" : "\033[0;31mstopped\033[0m" ) );
 				\WP_CLI::line( 'Metadata daemon: ' . ( $meta_running     ? "\033[0;32mrunning\033[0m" : "\033[0;31mstopped\033[0m" ) );
+				\WP_CLI::line( 'WebP daemon: '     . ( $webp_running     ? "\033[0;32mrunning\033[0m" : "\033[0;31mstopped\033[0m" ) );
 				break;
 
 			case 'list':

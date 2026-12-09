@@ -86,6 +86,7 @@ class MM_Admin {
 
 		// AJAX: Media Processing page operations (canonical MM_Media_Service calls).
 		add_action( 'wp_ajax_mm_op_compress', [ __CLASS__, 'ajax_op_compress' ] );
+		add_action( 'wp_ajax_mm_op_webp', [ __CLASS__, 'ajax_op_webp' ] );
 		add_action( 'wp_ajax_mm_op_site_info', [ __CLASS__, 'ajax_op_site_info' ] );
 		add_action( 'wp_ajax_mm_op_geocode', [ __CLASS__, 'ajax_op_geocode' ] );
 		add_action( 'wp_ajax_mm_op_licensing', [ __CLASS__, 'ajax_op_licensing' ] );
@@ -1892,6 +1893,21 @@ class MM_Admin {
 		wp_send_json_success( $result );
 	}
 
+	/** AJAX: Queue WebP generation for selected JPEG/PNG attachments (Media Processing page — the only WebP generation UI). */
+	public static function ajax_op_webp(): void {
+		check_ajax_referer( 'mm_op', 'nonce' );
+		if ( ! current_user_can( 'edit_others_posts' ) ) {
+			wp_send_json_error( 'Permission denied.' );
+		}
+		$ids   = array_map( 'absint', (array) ( $_POST['ids'] ?? [] ) );
+		$force = ! empty( $_POST['force'] );
+		$result = MM_Media_Service::generate_webp( $ids, 'media_processing', $force );
+		if ( ! empty( $result['errors'] ) ) {
+			wp_send_json_error( implode( ' ', $result['errors'] ) );
+		}
+		wp_send_json_success( $result );
+	}
+
 	/** AJAX: Inject site provenance into metadata for selected attachments. */
 	public static function ajax_op_site_info(): void {
 		check_ajax_referer( 'mm_op', 'nonce' );
@@ -2437,6 +2453,9 @@ class MM_Admin {
 					<button id="mm-op-compress" class="button" style="width:100%;" disabled>
 						<?php esc_html_e( 'Compress Lossless', 'metamanager' ); ?>
 					</button>
+					<button id="mm-op-webp" class="button" style="width:100%;" disabled>
+						<?php esc_html_e( 'Generate WebP', 'metamanager' ); ?>
+					</button>
 					<button id="mm-op-site-info" class="button" style="width:100%;" disabled>
 						<?php esc_html_e( 'Inject Site Info', 'metamanager' ); ?>
 					</button>
@@ -2699,7 +2718,7 @@ class MM_Admin {
 				var n = $('.mm-cb:checked').length;
 				$('#mm-selection-count').text( n > 0 ? n + ' <?php echo esc_js( __( 'file(s) selected', 'metamanager' ) ); ?>' : '' );
 				$('#mm-apply-btn').prop( 'disabled', n === 0 );
-				$('#mm-op-compress, #mm-op-site-info, #mm-op-geocode, #mm-op-licensing').prop( 'disabled', n === 0 );
+				$('#mm-op-compress, #mm-op-webp, #mm-op-site-info, #mm-op-geocode, #mm-op-licensing').prop( 'disabled', n === 0 );
 				$('.mm-grid-item').each(function(){
 					$(this).toggleClass( 'mm-selected', $(this).find('.mm-cb').is(':checked') );
 				});
@@ -2802,6 +2821,11 @@ class MM_Admin {
 				runOp('mm_op_compress', {}, '#mm-op-status', this,
 					'<?php echo esc_js( __( 'Queuing…', 'metamanager' ) ); ?>',
 					'<?php echo esc_js( __( 'Compress Lossless', 'metamanager' ) ); ?>');
+			});
+			$('#mm-op-webp').on('click', function(){
+				runOp('mm_op_webp', {}, '#mm-op-status', this,
+					'<?php echo esc_js( __( 'Queuing…', 'metamanager' ) ); ?>',
+					'<?php echo esc_js( __( 'Generate WebP', 'metamanager' ) ); ?>');
 			});
 			$('#mm-op-site-info').on('click', function(){
 				runOp('mm_op_site_info', {}, '#mm-op-status', this,
