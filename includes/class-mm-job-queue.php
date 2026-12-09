@@ -203,12 +203,10 @@ class MM_Job_Queue {
 		$is_regeneration = '1' === (string) get_post_meta( $attachment_id, MM_Metadata::META_SYNCED, true );
 
 		if ( $is_image ) {
-			// Step 1 (JPEG/PNG): queue webp generation + compression.
-			// Step 2: webp daemon generates optimal WebP (cwebp -q 80), registers as attachment.
-			// Step 3 (WebP): cascade queues metadata only — WebP is already
-			//   optimal from the daemon; running compression again would
-			//   losslessly re-encode a lossy file (wasteful, potentially larger).
-			$job_types = ( 'image/webp' === $mime ) ? 'metadata' : 'compress+webp';
+			// JPEG/PNG: compression only. WebP generation is queued only from
+			// the Media Processing page (MM_Media_Service::generate_webp).
+			// WebP uploads: metadata only — already the target format.
+			$job_types = ( 'image/webp' === $mime ) ? 'metadata' : 'compression';
 			if ( $is_regeneration ) {
 				self::enqueue_all_sizes( $attachment_id, $metadata, $job_types, [ 'trigger' => 'thumbnail_regen', 'job_subtype' => 'edit' ] );
 			} else {

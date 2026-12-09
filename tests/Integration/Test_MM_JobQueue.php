@@ -205,8 +205,8 @@ class Test_MM_JobQueue extends WP_UnitTestCase {
 
 		$this->assertSame( 1, $this->count_jobs( "compression" ),
 			'Fresh image upload must queue a compression job.' );
-		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( "webp" ),
-			'Fresh image upload must queue webp jobs (full + sizes).' );
+		$this->assertSame( 0, $this->count_jobs( "webp" ),
+			'Uploads never queue WebP — generation runs only from the Media Processing page.' );
 		$this->assertSame( 1, $this->count_jobs( "metadata" ),
 			'Fresh image upload must queue a metadata-embedding job.' );
 	}
@@ -235,8 +235,8 @@ class Test_MM_JobQueue extends WP_UnitTestCase {
 
 		$this->assertSame( 1, $this->count_jobs( "compression" ),
 			'Thumbnail regeneration must re-queue compression.' );
-		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( "webp" ),
-			'Thumbnail regeneration must re-queue webp.' );
+		$this->assertSame( 0, $this->count_jobs( "webp" ),
+			'Thumbnail regeneration must NOT queue WebP — generation runs only from the Media Processing page.' );
 		$this->assertSame( 0, $this->count_jobs( "metadata" ),
 			'Thumbnail regeneration must NOT queue metadata (preserves user edits).' );
 	}
@@ -293,13 +293,12 @@ class Test_MM_JobQueue extends WP_UnitTestCase {
 			'WebP must get metadata jobs.' );
 	}
 
-	public function test_jpeg_upload_queues_compression_and_webp(): void {
+	public function test_jpeg_upload_queues_compression_only(): void {
 		[ $attachment_id ] = $this->create_tmp_attachment( 'image/jpeg' );
 		MM_Job_Queue::on_upload( [], $attachment_id );
-		// JPEG gets compression (compress queue) + webp generation (webp queue).
 		$this->assertSame( 1, $this->count_jobs( "compression" ),
 			'JPEG must get compression job.' );
-		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( "webp" ),
-			'JPEG must get webp generation jobs in webp queue.' );
+		$this->assertSame( 0, $this->count_jobs( "webp" ),
+			'JPEG must NOT get WebP jobs on upload — Media Processing page only.' );
 	}
 }

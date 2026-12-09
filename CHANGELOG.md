@@ -137,6 +137,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+## [Unreleased]
+
+### Changed
+- WebP generation is queued only from the Media Processing page (new
+  `Generate WebP` action → `MM_Media_Service::generate_webp()`). Uploads,
+  Compress Lossless, and library scan no longer queue WebP jobs;
+  `wp metamanager generate-webp` is retired with a pointer to that page.
+  Image content is never rewritten — the WebP is registered as a child
+  attachment only.
+- `wp metamanager queue status` reports all three queues and all three
+  daemons (WebP row and WebP daemon line were missing).
+
 ## [2.3.450] - 2026-12-08
 
 ### Changed

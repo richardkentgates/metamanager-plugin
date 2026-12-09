@@ -31,12 +31,11 @@ class MM_Media_Service {
 	}
 
 	/**
-	 * Queue compression + WebP generation for attachments.
+	 * Queue lossless compression for attachments.
 	 *
-	 * Images: enqueue_all_sizes with 'compress+webp' (JPEG/PNG) or
-	 * 'compression' (WebP/AVIF/GIF/TIFF — already in target format or
-	 * no WebP generation needed). Video: single remux job. Audio/PDF:
-	 * skipped (no compression step).
+	 * Images: enqueue_all_sizes with 'compression'. Video: single remux
+	 * job. Audio/PDF: skipped (no compression step). WebP generation is
+	 * a separate action — see generate_webp().
 	 *
 	 * @param int[]  $ids     Attachment IDs.
 	 * @param string $trigger Job trigger label.
@@ -84,13 +83,62 @@ class MM_Media_Service {
 				continue;
 			}
 
-			// Images: JPEG/PNG get compression + WebP generation.
-			// Other formats (WebP, AVIF, GIF, TIFF) get compression only.
-			$is_jpeg_png = in_array( $mime, [ 'image/jpeg', 'image/png' ], true );
-			$types       = $is_jpeg_png ? 'compress+webp' : 'compression';
+			$types = 'compression';
 
 			$meta = wp_get_attachment_metadata( $id ) ?: [];
 			MM_Job_Queue::enqueue_all_sizes( $id, $meta, $types, [ 'trigger' => $trigger ] );
+			++$count;
+		}
+
+		return self::result( $count, $skipped, $errors );
+	}
+
+	/**
+	 * Queue WebP generation for JPEG/PNG attachments.
+	 *
+	 * The single entry point for WebP generation — invoked from the Media
+	 * Processing page. Queues one full-size job per image; the daemon runs
+	 * cwebp and registers the WebP as a child attachment. Nothing swaps
+	 * images in content — that is never automated.
+	 *
+	 * @param int[]  $ids     Attachment IDs.
+	 * @param string $trigger Job trigger label.
+	 * @param bool   $force   Re-queue even if a WebP already exists.
+	 * @return array{count: int, skipped: int, errors: string[]}
+	 */
+	public static function generate_webp( array $ids, string $trigger = 'media_processing', bool $force = false ): array {
+		$count   = 0;
+		$skipped = 0;
+		$errors  = [];
+
+		foreach ( $ids as $raw_id ) {
+			$id   = (int) $raw_id;
+			$mime = $id ? (string) get_post_mime_type( $id ) : '';
+
+			if ( ! $id || ! get_post( $id ) ) {
+				++$skipped;
+				continue;
+			}
+
+			if ( ! in_array( $mime, [ 'image/jpeg', 'image/png' ], true ) ) {
+				++$skipped;
+				continue;
+			}
+
+			$file = get_attached_file( $id );
+			if ( ! $file || ! file_exists( $file ) ) {
+				$errors[] = "File not found for attachment {$id}";
+				++$skipped;
+				continue;
+			}
+
+			$webp_file = preg_replace( '/\\.(jpe?g|png)$/i', '.webp', (string) $file );
+			if ( ! $force && file_exists( (string) $webp_file ) ) {
+				++$skipped;
+				continue;
+			}
+
+			MM_Job_Queue::write_job( 'webp', $id, $file, 'full', [ 'trigger' => $trigger ] );
 			++$count;
 		}
 
@@ -416,10 +464,7 @@ class MM_Media_Service {
 			}
 
 			if ( wp_attachment_is_image( $id ) ) {
-				// Images: compression + WebP for JPEG/PNG, compression for others.
-				$is_jpeg_png = in_array( $mime, [ 'image/jpeg', 'image/png' ], true );
-				$types       = $is_jpeg_png ? 'compress+webp' : 'compression';
-				MM_Job_Queue::enqueue_all_sizes( $id, [], $types, [ 'trigger' => $trigger ] );
+				MM_Job_Queue::enqueue_all_sizes( $id, [], 'compression', [ 'trigger' => $trigger ] );
 				MM_Metadata::enqueue_import_job( $id );
 				++$count;
 			} elseif ( MM_Metadata::is_video_mime( $mime ) ) {

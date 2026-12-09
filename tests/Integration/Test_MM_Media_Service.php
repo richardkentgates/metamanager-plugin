@@ -82,23 +82,23 @@ class Test_MM_Media_Service extends WP_UnitTestCase {
 	// compress
 	// -----------------------------------------------------------------------
 
-	public function test_compress_jpeg_queues_compression_and_webp(): void {
+	public function test_compress_jpeg_queues_compression_only(): void {
 		$id     = $this->create_attachment( 'image/jpeg' );
 		$result = MM_Media_Service::compress( [ $id ], 'test' );
 
 		$this->assertSame( 1, $result['count'] );
 		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'compression' ) );
-		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'webp' ),
-			'JPEG must get WebP generation jobs.' );
+		$this->assertSame( 0, $this->count_jobs( 'webp' ),
+			'Compress never queues WebP — generation is a separate Media Processing action.' );
 	}
 
-	public function test_compress_png_queues_compression_and_webp(): void {
+	public function test_compress_png_queues_compression_only(): void {
 		$id     = $this->create_attachment( 'image/png' );
 		$result = MM_Media_Service::compress( [ $id ], 'test' );
 
 		$this->assertSame( 1, $result['count'] );
-		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'webp' ),
-			'PNG must get WebP generation jobs.' );
+		$this->assertSame( 0, $this->count_jobs( 'webp' ),
+			'PNG compress must NOT queue WebP — generation is a separate Media Processing action.' );
 	}
 
 	public function test_compress_webp_queues_compression_only(): void {
@@ -258,17 +258,64 @@ class Test_MM_Media_Service extends WP_UnitTestCase {
 	// scan
 	// -----------------------------------------------------------------------
 
-	public function test_scan_queues_compression_webp_and_import_for_jpeg(): void {
+	public function test_scan_queues_compression_and_import_for_jpeg(): void {
 		$id     = $this->create_attachment( 'image/jpeg' );
 		$result = MM_Media_Service::scan( [ $id ], 'test' );
 
 		$this->assertSame( 1, $result['count'] );
 		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'compression' ) );
-		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'webp' ),
-			'Scan must queue WebP generation for JPEG.' );
+		$this->assertSame( 0, $this->count_jobs( 'webp' ),
+			'Scan must NOT queue WebP — generation runs only from the Media Processing page.' );
 		if ( MM_Status::exiftool_available() ) {
 			$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'metadata' ) );
 		}
+	}
+
+	// -----------------------------------------------------------------------
+	// generate_webp — the single WebP entry point (Media Processing page)
+	// -----------------------------------------------------------------------
+
+	public function test_generate_webp_queues_job_for_jpeg(): void {
+		$id     = $this->create_attachment( 'image/jpeg' );
+		$result = MM_Media_Service::generate_webp( [ $id ], 'test' );
+
+		$this->assertSame( 1, $result['count'] );
+		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'webp' ),
+			'generate_webp must queue a WebP job for a JPEG.' );
+	}
+
+	public function test_generate_webp_queues_job_for_png(): void {
+		$id     = $this->create_attachment( 'image/png' );
+		$result = MM_Media_Service::generate_webp( [ $id ], 'test' );
+
+		$this->assertSame( 1, $result['count'] );
+		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'webp' ),
+			'generate_webp must queue a WebP job for a PNG.' );
+	}
+
+	public function test_generate_webp_skips_non_jpeg_png(): void {
+		$id     = $this->create_attachment( 'image/webp' );
+		$result = MM_Media_Service::generate_webp( [ $id ], 'test' );
+
+		$this->assertSame( 0, $result['count'] );
+		$this->assertSame( 1, $result['skipped'] );
+		$this->assertSame( 0, $this->count_jobs( 'webp' ) );
+	}
+
+	public function test_generate_webp_skips_existing_without_force(): void {
+		$id   = $this->create_attachment( 'image/jpeg' );
+		$file = get_attached_file( $id );
+		$webp = preg_replace( '/\.(jpe?g|png)$/i', '.webp', (string) $file );
+		copy( (string) $file, (string) $webp ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+		$result = MM_Media_Service::generate_webp( [ $id ], 'test' );
+		$this->assertSame( 0, $result['count'] );
+		$this->assertSame( 1, $result['skipped'] );
+		$this->assertSame( 0, $this->count_jobs( 'webp' ) );
+
+		$forced = MM_Media_Service::generate_webp( [ $id ], 'test', true );
+		$this->assertSame( 1, $forced['count'] );
+		$this->assertGreaterThanOrEqual( 1, $this->count_jobs( 'webp' ) );
 	}
 
 	// -----------------------------------------------------------------------
