@@ -189,7 +189,7 @@ class MM_Abilities {
 			),
 			'execute_callback'    => array( $this, 'ability_get_daemon_status' ),
 			'permission_callback' => array( $this, 'can_use' ),
-			'meta'                => array( 'mcp.public' => true, 'tier' => 'read' ),
+			'meta'                => array( 'mcp.public' => true, 'tier' => 'read', 'public' => true, 'show_in_rest' => true ),
 		) );
 	}
 
