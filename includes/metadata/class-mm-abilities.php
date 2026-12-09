@@ -238,7 +238,7 @@ class MM_Abilities {
 			],
 			'execute_callback'    => [ $this, 'ability_get_post_meta' ],
 			'permission_callback' => [ $this, 'can_use' ],
-			'meta'        => [ 'mcp.public' => true, 'tier' => 'read' ],
+			'meta'        => [ 'mcp.public' => true, 'tier' => 'read', 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -299,7 +299,7 @@ class MM_Abilities {
 			],
 			'execute_callback'    => [ $this, 'ability_update_post_meta' ],
 			'permission_callback' => [ $this, 'can_edit_meta' ],
-			'meta'        => [ 'mcp.public' => true ],
+			'meta'        => [ 'mcp.public' => true, 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -365,7 +365,7 @@ class MM_Abilities {
 			],
 			'execute_callback'    => [ $this, 'ability_get_schema' ],
 			'permission_callback' => [ $this, 'can_use' ],
-			'meta'        => [ 'mcp.public' => true, 'tier' => 'read' ],
+			'meta'        => [ 'mcp.public' => true, 'tier' => 'read', 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -444,7 +444,7 @@ class MM_Abilities {
 			],
 			'execute_callback'    => [ $this, 'ability_get_business_profile' ],
 			'permission_callback' => [ $this, 'can_use' ],
-			'meta'        => [ 'mcp.public' => true, 'tier' => 'read' ],
+			'meta'        => [ 'mcp.public' => true, 'tier' => 'read', 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -566,6 +566,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_update_business_profile' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -672,6 +673,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_get_settings' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -723,6 +725,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_update_settings' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -787,7 +790,7 @@ class MM_Abilities {
 			],
 			'execute_callback'    => [ $this, 'ability_get_navigation' ],
 			'permission_callback' => [ $this, 'can_use' ],
-			'meta'        => [ 'mcp.public' => true, 'tier' => 'read' ],
+			'meta'        => [ 'mcp.public' => true, 'tier' => 'read', 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -835,7 +838,7 @@ class MM_Abilities {
 			],
 			'execute_callback'    => [ $this, 'ability_get_term_meta' ],
 			'permission_callback' => [ $this, 'can_use' ],
-			'meta'        => [ 'mcp.public' => true, 'tier' => 'read' ],
+			'meta'        => [ 'mcp.public' => true, 'tier' => 'read', 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -898,6 +901,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_update_term_meta' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -953,6 +957,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_get_jobs' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -1007,6 +1012,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_manage_jobs' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
@@ -1122,6 +1128,7 @@ class MM_Abilities {
 			],
 			'permission_callback' => [ $this, 'can_manage_site' ],
 			'execute_callback'    => [ $this, 'ability_geocode_images' ],
+			'meta'                => [ 'public' => true, 'show_in_rest' => true ],
 		] );
 	}
 
