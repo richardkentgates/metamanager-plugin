@@ -111,6 +111,7 @@ class MM_CLI extends \WP_CLI_Command {
 	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
+	 * @subcommand generate-webp
 	 */
 	public function generate_webp( array $args, array $assoc_args ): void {
 		\WP_CLI::error( 'WebP generation is available only from the Media Processing page (wp-admin → Metamanager → Media Processing). Select the images and use Generate WebP.' );
