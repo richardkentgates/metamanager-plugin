@@ -634,8 +634,6 @@ class MM_Site_Settings {
 				'mm_course'      => 'menu',
 				'mm_how_to'      => 'menu',
 				'mm_faq_page'    => 'menu',
-				'mm_business'    => 'menu',
-				'mm_organization'=> 'menu',
 			],
 		],
 

@@ -7,9 +7,18 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
 
-
-
+### Removed
+- `mm_business` + `mm_organization` listing CPTs (added here 2026-11-12) moved
+  to the `metamanager-local-business` add-on — the exclusive owner of business
+  listings. Registration, listing field sets, downloads (`mm_vcard` /
+  `mm_json` / `mm_csv`), LocalBusiness/Organization schema field blocks and
+  `build_node_additions()` branches, the plugin templates for those two CPTs,
+  and their archive-layout defaults left with them. Rewrite slugs `businesses` /
+  `organizations` are unchanged (URLs preserved). The site-owner profile
+  (MetaManager > Business Profile, `mm_business` schema for the website) stays
+  in core.
 
 
 
