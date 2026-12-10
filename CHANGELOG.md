@@ -16,6 +16,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+
+## [2.3.465] - 2026-12-10
+
+### Changed
+- Auto-incremented version from 2.3.464 to 2.3.465
 ## [2.3.464] - 2026-12-10
 
 ### Changed
@@ -62,6 +67,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   appear in that tag's archive.
 
 ### Changed
+- Trip details: "Duration (display)" label is now just "Duration" (archive
+  cards and the single listing — the label lives in the field defs).
 - Destinations archive: only the Address detail remains — Latitude,
   Longitude, Tourist Type, Map URL, Attractions, and Booking URL are hidden
   on the archive cards (single listings unchanged).

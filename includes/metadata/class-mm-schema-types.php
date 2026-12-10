@@ -449,7 +449,7 @@ class MM_Schema_Types {
 				],
 				[
 					'key'         => 'trip_duration',
-					'label'       => 'Duration (display)',
+					'label'       => 'Duration',
 					'type'        => 'text',
 					'required'    => false,
 					'auto_label'  => null,
