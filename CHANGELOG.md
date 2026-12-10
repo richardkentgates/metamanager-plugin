@@ -9,6 +9,20 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Opening Hours: an explicitly cleared hours table (all rows deleted) now
+  reloads as an empty table. The save already stored `hours => []`; the
+  Business Profile template re-skeletoned any empty value, making the edit
+  look lost. The skeleton now appears only when hours were never saved.
+- Auto-pages (About/Contact/Calendar) that predate the dynamic templates
+  rendered a stale stored snapshot (including download links that ignored
+  the display checkboxes). `ensure_pages` and `regenerate_page` now adopt a
+  slug-owned page and assign its template when the content is the
+  generator's own snapshot; bare or hand-built pages are never touched.
+- Contact downloads respect the display settings: the vCard, JSON, and CSV
+  exports now omit the phone number when "Show phone" is unchecked (email
+  was already gated by "Show email").
+
 ### Removed
 - `mm_business` + `mm_organization` listing CPTs (added here 2026-11-12) moved
   to the `metamanager-local-business` add-on — the exclusive owner of business

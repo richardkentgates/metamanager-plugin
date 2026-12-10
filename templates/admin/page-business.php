@@ -20,7 +20,13 @@ $hour_defaults = [
 	['days'=>['Saturday'],'open'=>'','close'=>'','closed'=>true],
 	['days'=>['Sunday'],'open'=>'','close'=>'','closed'=>true],
 ];
-if ( empty($hours) ) { $hours = $hour_defaults; }
+// Skeleton only when hours were never saved. An explicitly cleared table
+// (hours stored as an empty array) must reload as an empty table — the save
+// worked; reskeletoning made the edit look lost.
+$raw_business = get_option( MM_META_OPT_BUSINESS, null );
+if ( ! is_array( $raw_business ) || ! isset( $raw_business['hours'] ) || ! is_array( $raw_business['hours'] ) ) {
+	$hours = $hour_defaults;
+}
 ?>
 
 <div class="mm-meta-panel" id="page-business">
