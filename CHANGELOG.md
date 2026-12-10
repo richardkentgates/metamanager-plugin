@@ -17,6 +17,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+
+## [2.3.466] - 2026-12-10
+
+### Changed
+- Auto-incremented version from 2.3.465 to 2.3.466
 ## [2.3.465] - 2026-12-10
 
 ### Changed
@@ -65,6 +70,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   core source the taxonomy attachment is what powers the Tags UI (core's
   own `post` type does not declare a `tags` support flag); tagged posts
   appear in that tag's archive.
+
+### Fixed
+- Trip/Service/Rental Booking URL no longer auto-refills on save. It used
+  to repopulate from the business profile (falling back to /contact/) on
+  every save, so clearing it was impossible. The field stays — it saves
+  exactly what is entered, including empty.
 
 ### Changed
 - Trip details: "Duration (display)" label is now just "Duration" (archive

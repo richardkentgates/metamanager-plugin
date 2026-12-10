@@ -1220,22 +1220,11 @@ class MM_Schema_Post_Types {
 		}
 		update_post_meta( $post_id, 'mm_schema_fields', $fields );
 
-		// Auto-populate booking URL from business profile if empty.
-		$booking_key = match ( $post->post_type ) {
-			'mm_service' => 'service_booking_url',
-			'mm_trip'    => 'trip_booking_url',
-			'mm_rental'  => 'rental_booking_url',
-			default      => '',
-		};
-		if ( $booking_key && empty( $fields[ $booking_key ] ) ) {
-			$biz         = MM_Site_Settings::get_instance()->all_business();
-			$booking_url = (string) ( $biz['booking_link'] ?? '' );
-			if ( '' === $booking_url ) {
-				$booking_url = home_url( '/contact/' );
-			}
-			$fields[ $booking_key ] = $booking_url;
-			update_post_meta( $post_id, 'mm_schema_fields', $fields );
-		}
+		// Booking URL (service/trip/rental) is a plain field: saved as entered,
+		// cleared as cleared. It used to auto-refill from the business profile
+		// (falling back to /contact/) on every save, which made removal
+		// impossible. No auto-population — future listings that need a booking
+		// link set it explicitly.
 
 		$bc_label = sanitize_text_field( wp_unslash( $_POST['mm_breadcrumb_label'] ?? '' ) );
 		update_post_meta( $post_id, 'mm_breadcrumb_label', $bc_label );
