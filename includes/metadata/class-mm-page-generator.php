@@ -60,9 +60,11 @@ class MM_Page_Generator {
 	 * Create the auto-pages that are missing, never duplicating an existing one.
 	 *
 	 * A page already owning the slug or path (any status except trash) counts
-	 * as existing and is left untouched — its content and template are not
-	 * modified. A trashed page frees the slot, so a removed page is
-	 * regenerated on the next activation, plugin update, or admin action.
+	 * as existing and is left untouched — its content is never modified. A
+	 * missing dynamic-template meta is retrofitted (the page would otherwise
+	 * render a stale stored snapshot instead of the live template). A trashed
+	 * page frees the slot, so a removed page is regenerated on the next
+	 * activation, plugin update, or admin action.
 	 *
 	 * @param string|null $template Single template slug (mm-about, mm-contact,
 	 *                              mm-calendar) or null for all three.
@@ -102,10 +104,12 @@ class MM_Page_Generator {
 			] );
 			if ( ! empty( $existing_slug ) ) {
 				$result[ $tpl ] = (int) $existing_slug[0]->ID;
+				self::retrofit_template( $result[ $tpl ], $tpl );
 				continue;
 			}
 			if ( $page_by_path = get_page_by_path( $cfg['slug'], OBJECT, 'page' ) ) {
 				$result[ $tpl ] = (int) $page_by_path->ID;
+				self::retrofit_template( $result[ $tpl ], $tpl );
 				continue;
 			}
 			$page_id = wp_insert_post( [
@@ -128,6 +132,12 @@ class MM_Page_Generator {
 	 */
 	public static function regenerate_page( string $template ): void {
 		$page_id = self::find_page_by_template( $template );
+		if ( ! $page_id ) {
+			// Self-heal: adopt the slug-owned auto-page and retrofit its
+			// missing template meta — otherwise it keeps rendering the stale
+			// stored snapshot and settings changes never reach the page.
+			$page_id = self::adopt_page_by_slug( $template );
+		}
 		if ( ! $page_id ) {
 			return;
 		}
@@ -173,6 +183,68 @@ class MM_Page_Generator {
 	 * @param string $template Template slug (mm-about, mm-contact, mm-calendar).
 	 * @return int|null Page ID, or null if not found.
 	 */
+	/**
+	 * Set the dynamic template meta on an adopted auto-page when missing.
+	 * Pages that predate the dynamic templates (or were found by slug in
+	 * ensure_pages) have no _wp_page_template and render a stale stored
+	 * snapshot instead of the live settings-driven template.
+	 */
+	private static function retrofit_template( int $page_id, string $template ): void {
+		if ( '' !== (string) get_post_meta( $page_id, '_wp_page_template', true ) ) {
+			return; // already assigned — possibly a deliberate custom template.
+		}
+		if ( ! self::is_generator_snapshot( $page_id, $template ) ) {
+			return; // bare or hand-built page — never hijack it.
+		}
+		update_post_meta( $page_id, '_wp_page_template', $template );
+	}
+
+	/**
+	 * True when the page content is this generator's own stored snapshot
+	 * (the pre-dynamic-template output). Only such pages are eligible for
+	 * template adoption; bare or hand-built pages keep their slug ownership
+	 * without being converted.
+	 */
+	private static function is_generator_snapshot( int $page_id, string $template ): bool {
+		$content = (string) get_post_field( 'post_content', $page_id );
+		if ( '' === trim( $content ) ) {
+			return false;
+		}
+		$markers = [
+			'mm-about'    => 'gcm-about-page',
+			'mm-contact'  => 'gcm-contact-page',
+			'mm-calendar' => 'gcm-calendar',
+		];
+		$marker = $markers[ $template ] ?? '';
+		return '' !== $marker && str_contains( $content, $marker );
+	}
+
+	/**
+	 * Find the auto-page by slug when the template meta is missing, and
+	 * retrofit it. Returns null when no slug-owned page exists.
+	 */
+	private static function adopt_page_by_slug( string $template ): ?int {
+		$slugs = [ 'mm-about' => 'about', 'mm-contact' => 'contact', 'mm-calendar' => 'calendar' ];
+		if ( ! isset( $slugs[ $template ] ) ) {
+			return null;
+		}
+		$pages = get_posts( [
+			'post_type'   => 'page',
+			'name'        => $slugs[ $template ],
+			'post_status' => 'any',
+			'numberposts' => 1,
+		] );
+		if ( empty( $pages ) ) {
+			return null;
+		}
+		$page_id = (int) $pages[0]->ID;
+		self::retrofit_template( $page_id, $template );
+		if ( $template !== (string) get_post_meta( $page_id, '_wp_page_template', true ) ) {
+			return null; // not our snapshot — leave the page alone.
+		}
+		return $page_id;
+	}
+
 	public static function find_page_by_template( string $template ): ?int {
 		$pages = get_posts( [
 			'post_type'   => 'page',
