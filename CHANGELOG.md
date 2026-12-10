@@ -42,6 +42,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   appear in that tag's archive.
 
 ### Fixed
+- Button Styles: hover color no longer paints every button in its regular
+  state. The hover/focus rules appended the pseudo-class to the comma list
+  as a whole, so only the last selector got `:hover` — the un-suffixed ones
+  matched normally and the hover color won as the background. Suffixes now
+  land on every selector (same fix for the `.dashicons` rule).
 - Opening Hours: an explicitly cleared hours table (all rows deleted) now
   reloads as an empty table. The save already stored `hours => []`; the
   Business Profile template re-skeletoned any empty value, making the edit
