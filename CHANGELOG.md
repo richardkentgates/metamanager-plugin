@@ -47,6 +47,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   appear in that tag's archive.
 
 ### Fixed
+- Contact form agreement: the Terms of Service / Privacy Policy sentence
+  stays one flowing line. The checkbox label is a flex container, so every
+  text node and link was its own gap-separated flex item — selecting a ToS
+  page shattered the sentence into spaced fragments. The text is now a
+  single span (one flex item).
 - Button Styles: hover color no longer paints every button in its regular
   state. The hover/focus rules appended the pseudo-class to the comma list
   as a whole, so only the last selector got `:hover` — the un-suffixed ones
