@@ -155,7 +155,7 @@ return MM_Site_Settings::business_defaults();
 $out = MM_Site_Settings::deep_sanitize_section( $raw, MM_Site_Settings::business_defaults() );
 // Fingerprint the sanitized value so the form can verify the database write
 // actually landed — "Settings saved." must mean saved, not assumed.
-set_transient( 'mm_business_save_fingerprint', md5( serialize( $out ) ), MINUTE_IN_SECONDS );
+set_transient( 'mm_business_save_fingerprint', md5( wp_json_encode( $out ) ), MINUTE_IN_SECONDS );
 return $out;
 }
 

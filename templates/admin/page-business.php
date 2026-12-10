@@ -13,7 +13,7 @@ $opt = MM_META_OPT_BUSINESS;
 $save_fp = get_transient( 'mm_business_save_fingerprint' );
 if ( false !== $save_fp && isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	delete_transient( 'mm_business_save_fingerprint' );
-	if ( $save_fp !== md5( serialize( (array) get_option( MM_META_OPT_BUSINESS, [] ) ) ) ) {
+	if ( $save_fp !== md5( wp_json_encode( (array) get_option( MM_META_OPT_BUSINESS, [] ) ) ) ) {
 		echo '<div class="notice notice-error"><p><strong>Verification failed:</strong> the Business Profile settings were NOT written to the database — your changes were not saved. Retry the save; if this keeps happening, check the database.</p></div>';
 	}
 }
