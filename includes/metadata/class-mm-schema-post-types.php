@@ -1307,9 +1307,10 @@ class MM_Schema_Post_Types {
 							'Event'      => [ 'event_currency', 'event_status', 'event_attendance_mode', 'event_ticket_url' ],
 							'HowTo'      => [ 'howto_total_time', 'howto_cost_currency' ],
 							'Product'    => [ 'product_currency' ],
-							'TouristTrip' => [ 'trip_duration_iso', 'trip_currency', 'trip_booking_url' ],
+							'TouristTrip' => [ 'trip_duration_iso', 'trip_currency', 'trip_booking_url', 'trip_tourist_type' ],
 							'Course'     => [ 'course_duration', 'course_currency', 'course_code', 'course_enrollment_url' ],
-							'VacationRental' => [ 'rental_property_type', 'rental_lat', 'rental_lng', 'rental_pets_allowed', 'rental_max_guests', 'rental_bedrooms', 'rental_bathrooms', 'rental_booking_url' ],
+							'TouristDestination' => [ 'destination_lat', 'destination_lng', 'destination_tourist_type', 'destination_map_url', 'destination_attractions', 'destination_booking_url' ],
+						'VacationRental' => [ 'rental_property_type', 'rental_lat', 'rental_lng', 'rental_pets_allowed', 'rental_max_guests', 'rental_bedrooms', 'rental_bathrooms', 'rental_booking_url' ],
 						];
 						$hidden = $hidden_by_type[ $type ] ?? [];
 						// Provider name visibility is a user setting (Preferences > CPT Display).

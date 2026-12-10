@@ -15,6 +15,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+
+## [2.3.464] - 2026-12-10
+
+### Changed
+- Auto-incremented version from 2.3.463 to 2.3.464
 ## [2.3.463] - 2026-12-10
 
 ### Changed
@@ -55,6 +60,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   core source the taxonomy attachment is what powers the Tags UI (core's
   own `post` type does not declare a `tags` support flag); tagged posts
   appear in that tag's archive.
+
+### Changed
+- Destinations archive: only the Address detail remains — Latitude,
+  Longitude, Tourist Type, Map URL, Attractions, and Booking URL are hidden
+  on the archive cards (single listings unchanged).
+- Trips archive: Tourist Type is hidden; every other detail remains.
 
 ### Fixed
 - Contact form agreement: the Terms of Service / Privacy Policy sentence
