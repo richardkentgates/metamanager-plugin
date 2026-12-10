@@ -29,6 +29,13 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Auto-incremented version from 2.3.455 to 2.3.456
 ## [Unreleased]
 
+### Added
+- Tag support on every schema CPT: `tags` in `supports` plus
+  `register_taxonomy_for_object_type( 'post_tag', ... )` — per WordPress
+  core source the taxonomy attachment is what powers the Tags UI (core's
+  own `post` type does not declare a `tags` support flag); tagged posts
+  appear in that tag's archive.
+
 ### Fixed
 - Opening Hours: an explicitly cleared hours table (all rows deleted) now
   reloads as an empty table. The save already stored `hours => []`; the
