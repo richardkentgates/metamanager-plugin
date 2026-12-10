@@ -156,7 +156,7 @@ class MM_Schema_Post_Types {
 		foreach ( self::TYPES as $slug => $config ) {
 			$schema_type = $config[0];
 			$short_label = $config[1];
-			$supports    = $config[2];
+			$supports    = array_merge( $config[2], array( 'tags' ) );
 			$icon        = $config[3];
 
 			register_post_type( $slug, [
@@ -178,6 +178,7 @@ class MM_Schema_Post_Types {
 				'show_in_rest' => true,
 				'show_in_menu' => 'mm-schema-dashboard',
 			] );
+			register_taxonomy_for_object_type( 'post_tag', $slug );
 		}
 	}
 
