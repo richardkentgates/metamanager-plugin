@@ -7,6 +7,17 @@ defined( 'ABSPATH' ) || exit;
 $b   = $settings->get_business();
 $opt = MM_META_OPT_BUSINESS;
 
+// Verify the last save actually landed: compare the stored option against
+// the fingerprint the sanitizer left. A mismatch means the write failed and
+// "Settings saved." would be a false positive.
+$save_fp = get_transient( 'mm_business_save_fingerprint' );
+if ( false !== $save_fp && isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	delete_transient( 'mm_business_save_fingerprint' );
+	if ( $save_fp !== md5( wp_json_encode( (array) get_option( MM_META_OPT_BUSINESS, [] ) ) ) ) {
+		echo '<div class="notice notice-error"><p><strong>Verification failed:</strong> the Business Profile settings were NOT written to the database — your changes were not saved. Retry the save; if this keeps happening, check the database.</p></div>';
+	}
+}
+
 $business_types = MM_Mod_Local::get_business_types();
 
 // Opening hours skeleton (7 rows if none saved)
