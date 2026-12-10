@@ -51,6 +51,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   own `post` type does not declare a `tags` support flag); tagged posts
   appear in that tag's archive.
 
+### Changed
+- Destinations archive: only the Address detail remains — Latitude,
+  Longitude, Tourist Type, Map URL, Attractions, and Booking URL are hidden
+  on the archive cards (single listings unchanged).
+- Trips archive: Tourist Type is hidden; every other detail remains.
+
 ### Fixed
 - Contact form agreement: the Terms of Service / Privacy Policy sentence
   stays one flowing line. The checkbox label is a flex container, so every
