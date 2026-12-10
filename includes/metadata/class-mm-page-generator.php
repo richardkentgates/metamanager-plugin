@@ -190,7 +190,8 @@ class MM_Page_Generator {
 	 * snapshot instead of the live settings-driven template.
 	 */
 	private static function retrofit_template( int $page_id, string $template ): void {
-		if ( '' !== (string) get_post_meta( $page_id, '_wp_page_template', true ) ) {
+		$existing = (string) get_post_meta( $page_id, '_wp_page_template', true );
+		if ( '' !== $existing && 'default' !== $existing ) {
 			return; // already assigned — possibly a deliberate custom template.
 		}
 		if ( ! self::is_generator_snapshot( $page_id, $template ) ) {
