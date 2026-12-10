@@ -18,6 +18,11 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 
 
+
+## [2.3.467] - 2026-12-10
+
+### Changed
+- Auto-incremented version from 2.3.466 to 2.3.467
 ## [2.3.466] - 2026-12-10
 
 ### Changed
@@ -65,6 +70,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Third archive layout **Vertical** in the Customizer (MM Archives section):
+  the Menu card stacked — image on top, then details, description, and
+  button below. `MM_Customizer::LAYOUTS` gains `vertical`; the archive CSS
+  gains the matching card rules.
 - Tag support on every schema CPT: `tags` in `supports` plus
   `register_taxonomy_for_object_type( 'post_tag', ... )` — per WordPress
   core source the taxonomy attachment is what powers the Tags UI (core's
