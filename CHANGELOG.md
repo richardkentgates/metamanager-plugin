@@ -74,6 +74,25 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Auto-incremented version from 2.3.455 to 2.3.456
 ## [Unreleased]
 
+### Fixed
+- XML sitemap noindex exclusion actually excludes: the post-sitemap
+  meta_query matched a JSON-style `'"noindex":true'` against
+  PHP-serialized meta (`s:3:"yes"` / `b:1`) and never matched anything —
+  every noindexed post stayed in the sitemap (proven live: four noindexed
+  pages in hairstudio's sitemap-post-page.xml while emitting noindex).
+  Filter in PHP after get_posts using the same accessor as the HTML
+  sitemap and the robots meta (also covers `exclude_sitemap`);
+  regression test added.
+- Search results emit no canonical link — `resolve_canonical()` returned
+  `get_search_link()` (`/search/query/`) while the crawled URL is
+  `/?s=query`, a cross-URL canonical core never produces (it emits none
+  on search). Regression test added; verified on PEO, scenicscape, sundrop.
+- Business Profile saves are verified, not assumed: the sanitizer leaves a
+  fingerprint of the sanitized value and the form re-reads the option
+  after redirect — a failed write shows an explicit "Verification failed —
+  NOT written to the database" error instead of WordPress's unconditional
+  "Settings saved." (PEO-tested both paths).
+
 ### Added
 - Third archive layout **Vertical** in the Customizer (MM Archives section):
   the Menu card stacked — image on top, then details, description, and
