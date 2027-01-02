@@ -343,6 +343,11 @@ class MM_Mod_Sitemap_Web extends MM_Mod_Base {
 		] );
 
 		foreach ( $attachments as $att ) {
+			// Skip child attachments (see render_media_sitemap — malformed
+			// double-nested permalinks).
+			if ( $att->post_parent && 'attachment' === get_post_type( $att->post_parent ) ) {
+				continue;
+			}
 			$permalink = get_attachment_link( $att->ID );
 			$url       = wp_get_attachment_url( $att->ID );
 			if ( $permalink && $url ) {
@@ -579,6 +584,15 @@ class MM_Mod_Sitemap_Web extends MM_Mod_Base {
 		$xml .= ">\n";
 
 		foreach ( $attachments as $att ) {
+			// Skip child attachments (attachments attached to other
+			// attachments — duplicate re-uploads). Their permalinks come out
+			// double-nested (.../attachment/x/attachment/x-2/) and the pages
+			// are thin and titleless. Also covered by the attachment-page
+			// noindex default in MM_Mod_Head_Meta.
+			if ( $att->post_parent && 'attachment' === get_post_type( $att->post_parent ) ) {
+				continue;
+			}
+
 			$mime = (string) get_post_mime_type( $att->ID );
 
 			// PDFs: use the raw attachment URL (Google indexes documents directly).

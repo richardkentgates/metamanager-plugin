@@ -1,6 +1,6 @@
 # Metamanager Roadmap
 
-Last updated 2026-12-08.
+Last updated 2027-01-01.
 
 ---
 
@@ -81,6 +81,18 @@ Real workflows: `ci.yml`, `promote-to-test.yml`, `promote-to-main.yml` only.
 ---
 
 ## Open Items
+
+### HIGH — Geo metadata autofill: finish (research done 2027-01-01)
+
+Google Maps API credential moves to **IP-based restrictions** (user, 2027-01-01) —
+unblocks the three server-side geocoding paths that already exist (business
+address→lat/lng auto-derive with a silent Nominatim fallback; image GPS→
+City/State/Country reverse-geocode across admin bulk action/CLI/AI ability/MCP;
+contact-page coordinates). Full research + finish plan + open decisions D1–D4:
+[`docs/geo-autofill-research.md`](docs/geo-autofill-research.md). Steps: F1
+verify end-to-end on PEO → F2 decide the Nominatim fallback's fate (rule 18) →
+F4 key rollout to the fleet → optional F5 add-on "Geocoding assist" / F6 failure
+surfacing. No code until the user decides D1–D4.
 
 ### HIGH — WebP Data Pipeline (own lane)
 

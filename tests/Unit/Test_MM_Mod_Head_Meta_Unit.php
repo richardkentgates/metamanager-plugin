@@ -310,34 +310,36 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 	}
 
 	// ------------------------------------------------------------------
-	// Robots
+	// Robots (merged into WordPress core's single tag via wp_robots)
 	// ------------------------------------------------------------------
 
-	public function test_robots_default_index_follow(): void {
+	public function test_robots_merges_default_index_follow(): void {
 		$this->go_to( '/' );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots(
+			[ 'index' => true, 'follow' => true, 'max-image-preview' => 'large' ],
+			$context,
+			$this->settings
+		);
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'index', $robots['content'] );
-		$this->assertStringContainsString( 'follow', $robots['content'] );
+		$this->assertTrue( $robots['index'] );
+		$this->assertTrue( $robots['follow'] );
+		$this->assertSame( 'large', $robots['max-image-preview'], 'core directives must be preserved' );
 	}
 
-	public function test_robots_404_page(): void {
+	public function test_robots_merges_404_page_noindex(): void {
 		$this->go_to( '/?p=99999' );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots(
+			[ 'index' => true, 'follow' => true ],
+			$context,
+			$this->settings
+		);
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noindex', $robots['content'] );
+		$this->assertTrue( $robots['noindex'] );
+		$this->assertArrayNotHasKey( 'index', $robots, 'index must be unset when noindex is set' );
 	}
 
 	public function test_robots_singular_post_noindex(): void {
@@ -346,13 +348,10 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 		$this->go_to( get_permalink( $post_id ) );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noindex', $robots['content'] );
+		$this->assertTrue( $robots['noindex'] );
+		$this->assertArrayNotHasKey( 'index', $robots );
 	}
 
 	public function test_robots_singular_post_nofollow(): void {
@@ -361,43 +360,44 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 		$this->go_to( get_permalink( $post_id ) );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'nofollow', $robots['content'] );
+		$this->assertTrue( $robots['nofollow'] );
+		$this->assertArrayNotHasKey( 'follow', $robots );
 	}
 
-	public function test_robots_singular_post_noarchive(): void {
+	public function test_robots_singular_post_noarchive_and_nosnippet(): void {
 		$post_id = $this->factory->post->create( [ 'post_status' => 'publish' ] );
-		update_post_meta( $post_id, MM_META_KEY, wp_json_encode( [ 'noarchive' => true ] ) );
+		update_post_meta( $post_id, MM_META_KEY, wp_json_encode( [ 'noarchive' => true, 'nosnippet' => true ] ) );
 		$this->go_to( get_permalink( $post_id ) );
+
+		$context = new MM_Page_Context();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
+
+		$this->assertTrue( $robots['noarchive'] );
+		$this->assertTrue( $robots['nosnippet'] );
+	}
+
+	public function test_robots_attachment_pages_noindex_by_default(): void {
+		$att_id = $this->factory->attachment->create( [ 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit' ] );
+		$this->go_to( get_attachment_link( $att_id ) );
+
+		$context = new MM_Page_Context();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
+
+		$this->assertTrue( $robots['noindex'], 'attachment pages must be noindex by default' );
+		$this->assertArrayNotHasKey( 'index', $robots );
+	}
+
+	public function test_robots_no_longer_emitted_as_own_meta_tag(): void {
+		$this->go_to( '/' );
 
 		$context = new MM_Page_Context();
 		$data    = $this->empty_data();
 
 		$this->head_meta_module->populate( $data, $context, $this->settings );
 
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noarchive', $robots['content'] );
-	}
-
-	public function test_robots_singular_post_nosnippet(): void {
-		$post_id = $this->factory->post->create( [ 'post_status' => 'publish' ] );
-		update_post_meta( $post_id, MM_META_KEY, wp_json_encode( [ 'nosnippet' => true ] ) );
-		$this->go_to( get_permalink( $post_id ) );
-
-		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
-
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'nosnippet', $robots['content'] );
+		$this->assertNull( $this->find_meta_by_name( $data, 'robots' ), 'robots must come from the wp_robots merge, not a separate meta tag' );
 	}
 
 	public function test_robots_singular_post_noimageindex(): void {
@@ -406,13 +406,9 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 		$this->go_to( get_permalink( $post_id ) );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noimageindex', $robots['content'] );
+		$this->assertTrue( $robots['noimageindex'] );
 	}
 
 	public function test_robots_taxonomy_noindex(): void {
@@ -421,13 +417,9 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 		$this->go_to( get_term_link( $term_id, 'category' ) );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noindex', $robots['content'] );
+		$this->assertTrue( $robots['noindex'] );
 	}
 
 	public function test_robots_author_noindex(): void {
@@ -436,13 +428,9 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 		$this->go_to( get_author_posts_url( $user_id ) );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noindex', $robots['content'] );
+		$this->assertTrue( $robots['noindex'] );
 	}
 
 	public function test_robots_date_archive(): void {
@@ -450,14 +438,11 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 		$this->go_to( '/?year=2026' );
 
 		$context = new MM_Page_Context();
-		$data    = $this->empty_data();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
 
-		$this->head_meta_module->populate( $data, $context, $this->settings );
-
-		$robots = $this->find_meta_by_name( $data, 'robots' );
-		$this->assertNotNull( $robots );
-		$this->assertStringContainsString( 'noindex', $robots['content'] );
+		$this->assertTrue( $robots['noindex'] );
 	}
+
 
 	// ------------------------------------------------------------------
 	// Helpers

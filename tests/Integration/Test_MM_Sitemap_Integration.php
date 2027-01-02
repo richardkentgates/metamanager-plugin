@@ -569,6 +569,31 @@ class Test_MM_Sitemap_Integration extends WP_UnitTestCase {
 	// render_image_node()
 	// ------------------------------------------------------------------
 
+	// ------------------------------------------------------------------
+	// render_media_sitemap() — attachment handling
+	// ------------------------------------------------------------------
+
+	public function test_media_sitemap_skips_nested_child_attachments(): void {
+		$parent = $this->factory->attachment->create( [
+			'post_mime_type' => 'image/jpeg',
+			'post_status'    => 'inherit',
+			'post_title'     => 'Parent Image',
+		] );
+		$child = $this->factory->attachment->create( [
+			'post_mime_type' => 'image/jpeg',
+			'post_status'    => 'inherit',
+			'post_title'     => 'Child Duplicate',
+			'post_parent'    => $parent,
+		] );
+
+		$method = new ReflectionMethod( $this->sitemap, 'render_media_sitemap' );
+		$method->setAccessible( true );
+		$xml = $method->invoke( $this->sitemap );
+
+		$this->assertStringNotContainsString( 'child-duplicate', $xml, 'child attachments must be excluded from the media sitemap' );
+		$this->assertStringNotContainsString( '/attachment/child-duplicate/', $xml );
+	}
+
 	public function test_render_image_node_returns_empty_without_file(): void {
 		$att_id = $this->factory->attachment->create( [
 			'post_mime_type' => 'image/jpeg',

@@ -15,7 +15,6 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 		$title       = $this->resolve_title( $context, $settings );
 		$description = $this->resolve_description( $context, $settings );
 		$canonical   = $this->resolve_canonical( $context, $settings );
-		$robots      = $this->resolve_robots( $context, $settings );
 
 		// Title stored in $data['title']; also emitted as og:title fallback.
 		if ( $title ) {
@@ -31,9 +30,6 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 		if ( $canonical ) {
 			$this->add_link( $data, [ 'rel' => 'canonical', 'href' => $canonical ] );
 		}
-
-		// Robots meta — always emit so crawlers have explicit instruction.
-		$this->add_meta( $data, [ 'name' => 'robots', 'content' => $robots ] );
 
 		// License / copyright link on singular and attachment pages.
 		$this->add_license_link( $data, $context );
@@ -236,7 +232,7 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 	// Robots directives — the heart of per-page attribute control
 	// -------------------------------------------------------------------------
 
-	private function resolve_robots( MM_Page_Context $context, MM_Site_Settings $settings ): string {
+	private function resolve_robots_flags( MM_Page_Context $context, MM_Site_Settings $settings ): array {
 		$noindex    = false;
 		$nofollow   = false;
 		$noarchive  = false;
@@ -249,8 +245,10 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 				$meta = $settings->get_post_meta( $post->ID );
 				$pt   = $post->post_type;
 
-				// noindex: per-post → per-type default.
-				$noindex   = $this->resolve_flag( $meta, 'noindex', (bool) $settings->get( "titles.post_types.{$pt}.noindex", false ) );
+				// noindex: per-post → per-type default. Attachment pages are
+				// thin and titleless — noindex by default (Google guidance);
+				// a per-post override can still force them indexable.
+				$noindex   = $this->resolve_flag( $meta, 'noindex', 'attachment' === $pt ? true : (bool) $settings->get( "titles.post_types.{$pt}.noindex", false ) );
 				$nofollow  = $this->resolve_flag( $meta, 'nofollow', false );
 				$noarchive = $this->resolve_flag( $meta, 'noarchive', false );
 				$nosnippet = $this->resolve_flag( $meta, 'nosnippet', false );
@@ -291,7 +289,43 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 			$noindex = (bool) $settings->get( "titles.post_types.{$pt}.noindex_archive", false );
 		}
 
-		return $this->build_robots_string( $noindex, $nofollow, $noarchive, $nosnippet, $noimageindex );
+		return compact( 'noindex', 'nofollow', 'noarchive', 'nosnippet', 'noimageindex' );
+	}
+
+/**
+	 * Merge Metamanager's robots directives into WordPress core's wp_robots
+	 * array so exactly ONE robots meta tag is emitted (core's, which also
+	 * carries directives like max-image-preview). Previously this module
+	 * emitted its own <meta name="robots">, duplicating core's tag on every
+	 * page of every site.
+	 *
+	 * @param array            $robots  Core's robots directive array.
+	 * @param MM_Page_Context  $context Current page context.
+	 * @param MM_Site_Settings $settings Plugin settings.
+	 * @return array
+	 */
+	public function merge_robots( array $robots, MM_Page_Context $context, MM_Site_Settings $settings ): array {
+		$flags = $this->resolve_robots_flags( $context, $settings );
+
+		if ( $flags['noindex'] ) {
+			$robots['noindex'] = true;
+			unset( $robots['index'] );
+		}
+		if ( $flags['nofollow'] ) {
+			$robots['nofollow'] = true;
+			unset( $robots['follow'] );
+		}
+		if ( $flags['noarchive'] ) {
+			$robots['noarchive'] = true;
+		}
+		if ( $flags['nosnippet'] ) {
+			$robots['nosnippet'] = true;
+		}
+		if ( $flags['noimageindex'] ) {
+			$robots['noimageindex'] = true;
+		}
+
+		return $robots;
 	}
 
 	/**
@@ -308,16 +342,6 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 			return (bool) $val;
 		}
 		return $default;
-	}
-
-	private function build_robots_string( bool $noindex, bool $nofollow, bool $noarchive, bool $nosnippet, bool $noimageindex ): string {
-		$parts = [];
-		$parts[] = $noindex   ? 'noindex'   : 'index';
-		$parts[] = $nofollow  ? 'nofollow'  : 'follow';
-		if ( $noarchive )   { $parts[] = 'noarchive'; }
-		if ( $nosnippet )   { $parts[] = 'nosnippet'; }
-		if ( $noimageindex) { $parts[] = 'noimageindex'; }
-		return implode( ', ', $parts );
 	}
 
 	// -------------------------------------------------------------------------
