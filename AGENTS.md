@@ -83,7 +83,7 @@ The plugin's `MM_Daemon_Updater` reads the VERSION file for dashboard display on
 - VERSION file and `debian/changelog`
 
 **GCM CLI repo (`gcm`) owns:**
-- Server provisioning (`gcm install`, `gcm adopt`)
+- Server provisioning (`gcm install`, `gcm sync`, `gcm migrate`)
 - Backup/restore operations
 - Status JSON collection and dashboard widget in MU plugin
 - Operation gating (MetaManager idle check before backup/upgrade)

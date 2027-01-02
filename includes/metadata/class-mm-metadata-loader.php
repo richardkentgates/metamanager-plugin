@@ -19,7 +19,14 @@ class MM_Metadata_Loader {
 		// --- Head modules (order matters — hygiene first, schema last) ----------
 		// Hygiene hooks must be registered standalone; populate() is a no-op.
 		( new MM_Mod_Hygiene( $this->settings ) )->register_hooks();
-		$this->document->add_module( new MM_Mod_Head_Meta( $this->settings ) );
+		$head_meta = new MM_Mod_Head_Meta( $this->settings );
+		$this->document->add_module( $head_meta );
+
+		// Merge Metamanager's robots directives into WordPress core's single
+		// robots tag (wp_robots filter) instead of emitting a second meta tag.
+		add_filter( 'wp_robots', function ( $robots ) use ( $head_meta ) {
+			return $head_meta->merge_robots( (array) $robots, $this->context, $this->settings );
+		} );
 		$this->document->add_module( new MM_Mod_Social( $this->settings ) );
 		$this->document->add_module( new MM_Mod_Schema( $this->settings ) );
 		$this->document->add_module( new MM_Mod_Local( $this->settings ) );
