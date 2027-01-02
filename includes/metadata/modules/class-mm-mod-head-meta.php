@@ -292,15 +292,7 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 		return compact( 'noindex', 'nofollow', 'noarchive', 'nosnippet', 'noimageindex' );
 	}
 
-	/**
-	 * Build the robots directive string (kept for BC / standalone use).
-	 */
-	private function resolve_robots( MM_Page_Context $context, MM_Site_Settings $settings ): string {
-		$flags = $this->resolve_robots_flags( $context, $settings );
-		return $this->build_robots_string( $flags['noindex'], $flags['nofollow'], $flags['noarchive'], $flags['nosnippet'], $flags['noimageindex'] );
-	}
-
-	/**
+/**
 	 * Merge Metamanager's robots directives into WordPress core's wp_robots
 	 * array so exactly ONE robots meta tag is emitted (core's, which also
 	 * carries directives like max-image-preview). Previously this module
@@ -350,16 +342,6 @@ class MM_Mod_Head_Meta extends MM_Mod_Base {
 			return (bool) $val;
 		}
 		return $default;
-	}
-
-	private function build_robots_string( bool $noindex, bool $nofollow, bool $noarchive, bool $nosnippet, bool $noimageindex ): string {
-		$parts = [];
-		$parts[] = $noindex   ? 'noindex'   : 'index';
-		$parts[] = $nofollow  ? 'nofollow'  : 'follow';
-		if ( $noarchive )   { $parts[] = 'noarchive'; }
-		if ( $nosnippet )   { $parts[] = 'nosnippet'; }
-		if ( $noimageindex) { $parts[] = 'noimageindex'; }
-		return implode( ', ', $parts );
 	}
 
 	// -------------------------------------------------------------------------

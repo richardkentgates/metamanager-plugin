@@ -399,4 +399,79 @@ class Test_MM_Mod_Head_Meta_Unit extends WP_UnitTestCase {
 
 		$this->assertNull( $this->find_meta_by_name( $data, 'robots' ), 'robots must come from the wp_robots merge, not a separate meta tag' );
 	}
+
+	public function test_robots_singular_post_noimageindex(): void {
+		$post_id = $this->factory->post->create( [ 'post_status' => 'publish' ] );
+		update_post_meta( $post_id, MM_META_KEY, wp_json_encode( [ 'noimageindex' => true ] ) );
+		$this->go_to( get_permalink( $post_id ) );
+
+		$context = new MM_Page_Context();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
+
+		$this->assertTrue( $robots['noimageindex'] );
+	}
+
+	public function test_robots_taxonomy_noindex(): void {
+		$term_id = $this->factory->term->create( [ 'taxonomy' => 'category', 'name' => 'Noindex Cat' ] );
+		$this->settings->save_settings( [ 'titles' => [ 'taxonomies' => [ 'category' => [ 'noindex' => true ] ] ] ] );
+		$this->go_to( get_term_link( $term_id, 'category' ) );
+
+		$context = new MM_Page_Context();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
+
+		$this->assertTrue( $robots['noindex'] );
+	}
+
+	public function test_robots_author_noindex(): void {
+		$user_id = $this->factory->user->create();
+		$this->settings->save_settings( [ 'authors' => [ 'noindex_default' => true ] ] );
+		$this->go_to( get_author_posts_url( $user_id ) );
+
+		$context = new MM_Page_Context();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
+
+		$this->assertTrue( $robots['noindex'] );
+	}
+
+	public function test_robots_date_archive(): void {
+		$this->settings->save_settings( [ 'titles' => [ 'date_archive_noindex' => true ] ] );
+		$this->go_to( '/?year=2026' );
+
+		$context = new MM_Page_Context();
+		$robots  = $this->head_meta_module->merge_robots( [ 'index' => true, 'follow' => true ], $context, $this->settings );
+
+		$this->assertTrue( $robots['noindex'] );
+	}
+
+
+	// ------------------------------------------------------------------
+	// Helpers
+	// ------------------------------------------------------------------
+
+	private function empty_data(): array {
+		return [
+			'title'  => '',
+			'meta'   => [],
+			'links'  => [],
+			'schema' => [],
+		];
+	}
+
+	private function find_meta_by_name( array $data, string $name ): ?array {
+		foreach ( $data['meta'] as $meta ) {
+			if ( ( $meta['name'] ?? '' ) === $name ) {
+				return $meta;
+			}
+		}
+		return null;
+	}
+
+	private function find_link_by_rel( array $data, string $rel ): ?array {
+		foreach ( $data['links'] as $link ) {
+			if ( ( $link['rel'] ?? '' ) === $rel ) {
+				return $link;
+			}
+		}
+		return null;
+	}
 }
