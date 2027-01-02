@@ -1282,7 +1282,9 @@ class MM_Admin {
 							[ 'status' => 401 ]
 						);
 					}
-					return current_user_can( 'manage_options' );
+					// Accept administrators OR the GCM utility's limited
+					// user (gcm_utility_access) — least-privilege monitoring.
+					return current_user_can( 'manage_options' ) || current_user_can( 'gcm_utility_access' );
 				},
 			]
 		);
